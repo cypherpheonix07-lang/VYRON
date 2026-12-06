@@ -29,4 +29,4 @@ assert.match(openAi, /await getGatewayAuthHeaders\(\)/, "OpenAI adapter must aut
 assert.match(openRouter, /await getGatewayAuthHeaders\(\)/, "OpenRouter adapter must authenticate gateway calls");
 assert.match(llmGateway, /await getGatewayAuthHeaders\(\)/, "LLM task service must authenticate gateway calls");
 
-console.log("AI gateway security checks: 15 assertions passed.");
+console.log("AI gateway security checks: 16 assertions passed.");
