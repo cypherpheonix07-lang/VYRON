@@ -91,6 +91,46 @@ CREATE TRIGGER trg_personal_items_updated_at
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.personal_items TO authenticated;
 
+
+-- Keep the notification header functional when this CLI migration is applied
+-- without replaying the separate architecture-folder identity migrations.
+CREATE TABLE IF NOT EXISTS public.notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  content TEXT,
+  is_read BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
+);
+
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created
+  ON public.notifications (user_id, created_at DESC);
+
+DROP POLICY IF EXISTS personal_notifications_select_own ON public.notifications;
+CREATE POLICY personal_notifications_select_own
+  ON public.notifications
+  FOR SELECT
+  TO authenticated
+  USING (user_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS personal_notifications_insert_own ON public.notifications;
+CREATE POLICY personal_notifications_insert_own
+  ON public.notifications
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (user_id = (SELECT auth.uid()));
+
+DROP POLICY IF EXISTS personal_notifications_delete_own ON public.notifications;
+CREATE POLICY personal_notifications_delete_own
+  ON public.notifications
+  FOR DELETE
+  TO authenticated
+  USING (user_id = (SELECT auth.uid()));
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.notifications TO authenticated;
+
 -- Allow signed-in users to update their own read state.
 DROP POLICY IF EXISTS "Users can update own notifications" ON public.notifications;
 CREATE POLICY "Users can update own notifications"
