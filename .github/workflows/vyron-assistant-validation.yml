@@ -5,6 +5,15 @@ on:
     branches: [main]
     paths:
       - "src/components/copilot/**"
+      - "src/components/workpulse/**"
+      - "src/components/brahma/app-shell.tsx"
+      - "src/services/personalWorkspace/**"
+      - "src/hooks/useNotifications.ts"
+      - "src/components/ui/NotificationCenter.tsx"
+      - "src/routes/app.workpulse.$subpage.tsx"
+      - "supabase/migrations/**"
+      - "12 — DATABASE PLATFORM/supabase/migrations/**"
+      - "scripts/verify-personal-workspace.mjs"
       - "src/routes/app.chat.tsx"
       - "src/routes/__root.tsx"
       - "src/routes/app.admin.models.tsx"
