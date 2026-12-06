@@ -36,4 +36,4 @@ assert.match(rootRoute, /<PwaBootstrap \/>/, "PWA bootstrap should mount at the 
 assert.match(offlinePage, /not stored in this offline cache/i, "offline page should explain private data is not cached");
 assert.match(offlinePage, /location\.reload\(\)/, "offline page should offer a retry control");
 
-console.log("PWA safety checks: 15 assertions passed.");
+console.log("PWA safety checks: 21 assertions passed.");
