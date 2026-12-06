@@ -1,0 +1,54 @@
+name: VYRON assistant feature validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/components/copilot/**"
+      - "src/routes/app.chat.tsx"
+      - "docs/base44/**"
+      - ".github/workflows/vyron-assistant-validation.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Typecheck, lint, build and offline journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Non-secret placeholders used only to compile the client bundle.
+      # Never use these values in a deployed environment.
+      VITE_SUPABASE_URL: https://build.invalid.supabase.co
+      VITE_SUPABASE_ANON_KEY: build-only-placeholder-anon-key
+      VITE_ENABLE_DEMO: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.18.0"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Offline journey suites
+        run: npm run test:offline
