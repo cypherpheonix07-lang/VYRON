@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera, CameraOff, CheckCircle2, Copy, Mic, MicOff, Radio,
-  ShieldCheck, Smartphone, Sparkles, Zap,
+  ShieldCheck, Smartphone, Sparkles, Volume2, VolumeX, Zap,
 } from "lucide-react";
 import { CopilotFullScreenStudio } from "./CopilotFullScreenStudio";
 import { useAppMode } from "@/state/mode/useAppMode";
@@ -106,6 +106,7 @@ export function VyronAssistantExperience() {
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraBusy, setCameraBusy] = useState(false);
   const [voiceActive, setVoiceActive] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [locked, setLocked] = useState(false);
   const [feedback, setFeedback] = useState("Controls are idle. Enable the camera only when you want gesture control.");
   const [lastGesture, setLastGesture] = useState("");
@@ -195,6 +196,43 @@ export function VyronAssistantExperience() {
     }
   }, [stopVoice]);
 
+  const stopSpeech = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  }, []);
+
+  const speakLastResponse = useCallback(() => {
+    if (!(typeof window !== "undefined" && "speechSynthesis" in window)) {
+      setFeedback("Speech output is unavailable in this browser.");
+      return;
+    }
+    const lastAssistantMessage = [...copilotStore.getSession(mode).messages]
+      .reverse()
+      .find((message) => message.sender === "ASSISTANT");
+    if (!lastAssistantMessage?.text.trim()) {
+      setFeedback("There is no assistant response to read yet.");
+      return;
+    }
+    const plainText = lastAssistantMessage.text
+      .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+      .replace(/[`*_>#]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 4500);
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(plainText);
+    utterance.lang = navigator.language || "en-US";
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => {
+      setSpeaking(false);
+      setFeedback("Speech output stopped or was interrupted by the browser.");
+    };
+    window.speechSynthesis.speak(utterance);
+    setSpeaking(true);
+    setFeedback("Reading the latest assistant response aloud.");
+  }, [mode]);
   const stopCamera = useCallback(() => {
     if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
     animationRef.current = null;
@@ -213,6 +251,7 @@ export function VyronAssistantExperience() {
     setLastGesture(gesture.replace(/_/g, " ") + " · " + Math.round(confidence * 100) + "%");
     if (gesture === "OPEN_PALM") {
       stopVoice();
+      stopSpeech();
       const pending = copilotActionEngine.getPendingApprovals().filter((action) => action.mode === mode);
       const pendingAction = pending.length === 1 ? pending[0] : undefined;
       if (pendingAction) {
@@ -259,11 +298,12 @@ export function VyronAssistantExperience() {
     }
     if (gesture === "FIST") {
       stopVoice();
+      stopSpeech();
       stopCamera();
       setLocked(true);
       setFeedback("Sleep lock enabled. Camera and voice input have been stopped. Tap Resume to return to the assistant.");
     }
-  }, [mode, startVoice, stopVoice, stopCamera]);
+  }, [mode, startVoice, stopVoice, stopSpeech, stopCamera]);
 
   const startCamera = useCallback(async () => {
     if (cameraBusy || cameraActive || !videoRef.current) return;
@@ -546,6 +586,10 @@ export function VyronAssistantExperience() {
             <button onClick={() => voiceActive ? stopVoice() : startVoice()} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-200 hover:border-cyan-300/30">
               {voiceActive ? <MicOff className="size-3.5" /> : <Mic className="size-3.5" />}
               {voiceActive ? "Stop voice" : "Voice input"}
+            </button>
+            <button onClick={() => speaking ? stopSpeech() : speakLastResponse()} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-200 hover:border-cyan-300/30">
+              {speaking ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+              {speaking ? "Stop speech" : "Read last answer"}
             </button>
             <button onClick={() => setDockCollapsed((current) => !current)} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-200">
               <Radio className="size-3.5" /> Controls
