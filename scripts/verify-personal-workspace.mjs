@@ -46,7 +46,7 @@ assert.ok(page.includes("isDemoMode"), "the page must distinguish Demo Mode from
 assert.ok(page.includes("Demo data remains in memory only"), "demo items must not be persisted");
 assert.ok(page.includes("window.Notification.requestPermission()"), "notification permission must be requested explicitly");
 assert.ok(page.includes("document.visibilityState !== \"visible\""), "reminders must not run while the page is hidden");
-assert.ok(page.includes("Background delivery is not enabled yet"), "the UI must not claim background delivery");
+assert.ok(page.includes("background delivery is not enabled yet"), "the UI must not claim background delivery");
 assert.ok(route.includes('subpage === "personal-tasks"'), "WorkPulse subpage routing must mount the personal workspace");
 assert.ok(shell.includes('/app/workpulse/personal-tasks'), "the app navigation must link to the personal workspace");
 
