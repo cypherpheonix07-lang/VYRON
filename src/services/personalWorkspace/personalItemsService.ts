@@ -112,6 +112,19 @@ export const personalItemsService = {
     return Boolean(data);
   },
 
+  /** Persist a due reminder in the signed-in user's in-app notification feed. */
+  async createReminderNotification(itemTitle: string): Promise<void> {
+    const { error } = await supabase
+      .from("notifications")
+      .insert({
+        title: "Task reminder",
+        content: itemTitle,
+        is_read: false,
+      });
+
+    if (error) throw unwrapError(error);
+  },
+
   async releaseReminderClaim(id: string): Promise<void> {
     const { error } = await supabase
       .from("personal_items")
