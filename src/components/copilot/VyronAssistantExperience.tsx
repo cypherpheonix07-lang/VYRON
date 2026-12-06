@@ -50,16 +50,30 @@ const distance = (a: Landmark, b: Landmark) => Math.hypot(a.x - b.x, a.y - b.y, 
 
 function classifyHand(points: Landmark[]): GestureName | null {
   if (points.length < 21) return null;
-  const up = (tip: number, pip: number, mcp: number) =>
-    points[tip].y < points[pip].y - 0.025 && points[tip].y < points[mcp].y - 0.06;
-  const down = (tip: number, pip: number, mcp: number) =>
-    points[tip].y > points[pip].y + 0.025 && points[tip].y > points[mcp].y + 0.04;
+  const up = (tip: number, pip: number, mcp: number): boolean => {
+    const tipPoint = points[tip];
+    const pipPoint = points[pip];
+    const mcpPoint = points[mcp];
+    return Boolean(tipPoint && pipPoint && mcpPoint &&
+      tipPoint.y < pipPoint.y - 0.025 && tipPoint.y < mcpPoint.y - 0.06);
+  };
+  const down = (tip: number, pip: number, mcp: number): boolean => {
+    const tipPoint = points[tip];
+    const pipPoint = points[pip];
+    const mcpPoint = points[mcp];
+    return Boolean(tipPoint && pipPoint && mcpPoint &&
+      tipPoint.y > pipPoint.y + 0.025 && tipPoint.y > mcpPoint.y + 0.04);
+  };
+  const thumbTip = points[4];
+  const thumbIp = points[3];
+  const thumbMcp = points[5];
+  if (!thumbTip || !thumbIp || !thumbMcp) return null;
   const index = up(8, 6, 5);
   const middle = up(12, 10, 9);
   const ring = up(16, 14, 13);
   const pinky = up(20, 18, 17);
-  const thumbExtended = distance(points[4], points[5]) > distance(points[3], points[5]) * 1.2;
-  const thumbUp = points[4].y < points[3].y - 0.1;
+  const thumbExtended = distance(thumbTip, thumbMcp) > distance(thumbIp, thumbMcp) * 1.2;
+  const thumbUp = thumbTip.y < thumbIp.y - 0.1;
   if (thumbUp && !index && !middle && !ring && !pinky) return "THUMBS_UP";
   if (index && middle && ring && pinky && thumbExtended) return "OPEN_PALM";
   if (index && middle && !ring && !pinky) return "PEACE";
@@ -200,8 +214,9 @@ export function VyronAssistantExperience() {
     if (gesture === "OPEN_PALM") {
       stopVoice();
       const pending = copilotActionEngine.getPendingApprovals().filter((action) => action.mode === mode);
-      if (pending.length === 1) {
-        copilotActionEngine.rejectAction(pending[0].id, "Rejected using the open-palm stop gesture.");
+      const pendingAction = pending.length === 1 ? pending[0] : undefined;
+      if (pendingAction) {
+        copilotActionEngine.rejectAction(pendingAction.id, "Rejected using the open-palm stop gesture.");
         setFeedback("Stop gesture recognized. Voice stopped and the single pending approval was rejected. A running AI response is not interrupted by this gesture.");
       } else {
         setFeedback("Stop gesture recognized. Voice stopped. No single pending approval was selected.");
@@ -210,11 +225,12 @@ export function VyronAssistantExperience() {
     }
     if (gesture === "THUMBS_UP") {
       const pending = copilotActionEngine.getPendingApprovals().filter((action) => action.mode === mode);
+      const pendingAction = pending.length === 1 ? pending[0] : undefined;
       const card = document.getElementById("vyron-pending-approval");
       const visible = Boolean(card && card.getBoundingClientRect().height > 0);
-      if (confidence >= 0.9 && pending.length === 1 && visible && card?.innerText.includes(pending[0].label)) {
+      if (confidence >= 0.9 && pendingAction && visible && card?.innerText.includes(pendingAction.label)) {
         try {
-          await copilotActionEngine.approveAction(pending[0].id);
+          await copilotActionEngine.approveAction(pendingAction.id);
           setFeedback("Thumbs-up recognized. The single visible pending action was approved and dispatched.");
         } catch (error) {
           setFeedback(error instanceof Error ? error.message : "Approval gesture failed.");
