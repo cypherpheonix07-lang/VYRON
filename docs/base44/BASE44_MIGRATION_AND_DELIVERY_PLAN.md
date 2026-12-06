@@ -1,6 +1,6 @@
 # VYRON → Base44 Migration and Delivery Plan
 
-**Status:** Discovery complete · First assistant UI milestone committed to feature/vyron-base44-assistant-shell · Base44 workspace not yet linked  
+**Status:** Discovery complete · Assistant UI, PWA foundation and AI gateway authentication hardening committed to feature/vyron-base44-assistant-shell · Base44 workspace not yet linked  
 **Repository:** cypherpheonix07-lang/VYRON  
 **Audited default branch:** main  
 **Audit date:** 2026-12-06
@@ -193,7 +193,7 @@ Use the isolated/local development mode first. Do not use a remote mode that wri
 - A feature branch exists and the first assistant UI changes are committed there.
 - No authenticated Base44 workspace/app ID or Base44 CLI session is available in this execution environment.
 - Therefore no Base44 app has been linked, no Base44 backend has been provisioned, no secrets have been entered, and no Base44 URL has been deployed.
-- The code branch has not yet been built or browser-tested in this environment. A CI/preview build and live interaction test are required before merge.
+- GitHub Actions has validated earlier assistant/PWA commits with typecheck, lint, production build and offline journey suites. The latest combined security/PWA revision is under validation; no physical-phone camera/speech session or Base44 preview has been exercised.
 
 **Do not mark migration complete until Base44 preview and parity evidence exist.**
 
@@ -213,7 +213,7 @@ This table distinguishes the first implemented assistant milestone from capabili
 | Hand gestures | Opt-in MediaPipe landmark detection with confidence, stable-frame threshold, cooldown, cleanup and manual controls | **Implemented in this branch; browser/device QA remains** |
 | Gesture approval/cancellation | Thumbs-up approves one visible pending action; open palm rejects a single pending approval and stops voice input. It does not claim to cancel an in-flight generation | **Implemented with bounded semantics** |
 | Phone accessibility/share | Share action produces the deployed-origin /app/chat URL and tells the recipient to sign in on their own device; localhost is rejected with a deployment hint | **Implemented in this branch; no public URL deployed** |
-| Installable PWA / service worker | No app manifest or service worker registration was found in the audited public/source tree | **Not implemented** |
+| Installable PWA / service worker | Manifest, VYRON icon, root install bootstrap, install prompt, iOS guidance, network-only private navigation and static-asset cache; offline fallback does not expose workspace data | **Implemented in branch; device/browser acceptance pending** |
 | CPU/GPU/RAM/network and battery monitor | /app/status uses fixed illustrative metrics. The task queue monitor calls the Python engine but supplies sample fallback worker/queue records on errors. No browser battery API or system resource metrics were found | **Not yet truthful live device telemetry** |
 | Weather | No Open-Meteo or equivalent weather integration found in code search | **Not implemented** |
 | Public web search | Existing /app/search and semanticSearch perform VYRON record/tool discovery; no DuckDuckGo web search adapter was found | **Internal search exists; public web search not implemented** |
@@ -222,6 +222,7 @@ This table distinguishes the first implemented assistant milestone from capabili
 | Notes and long-term memory | Copilot memory has layered types and localStorage persistence, with strict demo/production mode distinction | **Copilot memory exists; personal notes workspace not confirmed** |
 | Media controls | No MediaSession integration or media player control surface found | **Not implemented** |
 | Authentication | Existing Supabase PKCE/OAuth/profile/role system is already in place | **Existing foundation; do not replace with gesture or face recognition** |
+| AI gateway access control | All `/api/ai/*` endpoints now verify Supabase bearer sessions; inference usage is attributed to the verified user; routing-policy overrides require an admin role read from the authenticated caller's RLS-protected `profiles` row | **Implemented in branch; live Supabase and deployment configuration validation pending** |
 | Base44 migration | Migration plan and Base44 agent prompt are committed; no Base44 workspace/project is linked in this execution | **Preparation only; platform migration not started** |
 
 ### Next build order after this assistant milestone
@@ -230,7 +231,7 @@ This table distinguishes the first implemented assistant milestone from capabili
 2. Personal tasks, reminders and notes with authenticated persistence, user/tenant ownership, due-time handling, and permission-safe notifications. Reuse the existing task and notification infrastructure where appropriate.
 3. Weather and public search through secured server-side adapters with source attribution and explicit unavailable states.
 4. Media controls using MediaSession when a supported media session exists; do not claim to control unrelated operating-system players from an ordinary web page.
-5. PWA manifest, icons, service-worker caching and installability only after testing TanStack Start/Nitro asset routing, cache invalidation and auth-safe offline behavior.
+5. PWA device acceptance: test Android Chrome and iOS Safari install behavior, manifest/icon rendering, cache version rollover, HTTPS camera permissions and offline navigation without exposing private data.
 6. Base44 entity/function adapters and data parity work in the isolated Base44 environment.
 
 Do not mark any row complete from a static card, fallback fixture, UI component or architecture document alone. Require live service evidence or a documented browser capability test.
@@ -258,3 +259,41 @@ The validation workflow completed all steps on the latest code-bearing branch he
 This is repository CI evidence, not a substitute for live browser/camera/speech tests. No webcam session, mobile device, or Base44 preview has been exercised as part of this workflow.
 
 The branch has one later documentation-only traceability update after this validated code head; the latest source-code change is the ATHER specialist mapping listed above. Keep the PR in draft until the Base44 import/preview and manual browser acceptance work is completed.
+
+
+## 11. Latest implementation work — PWA and AI gateway security (2026-12-06)
+
+### Installable phone experience
+
+The feature branch now adds:
+- `public/manifest.webmanifest`, a VYRON app icon, and a branded offline fallback page.
+- `PwaBootstrap` at the application root to register the service worker and show the browser-supported install prompt or iOS Add to Home Screen instructions.
+- A versioned service worker that caches same-origin static assets only. Navigation is network-first. API, auth, dashboard and private `/app` routes are explicitly excluded from the cache. When offline, the service worker serves a clear offline page instead of replaying a cached signed-in page.
+- A PWA static safety test included in `npm run test:offline`.
+
+The PWA is code-complete for the first pass, but must still be tested on physical Android and iOS devices before release. A PWA install does not create an independent backend or a public URL; it installs the deployed HTTPS site.
+
+### AI gateway authentication boundary
+
+The original server route handler accepted AI requests without verifying a signed-in user and returned permissive wildcard CORS headers. That is not acceptable for a public mobile deployment.
+
+The feature branch now:
+- Verifies the caller's bearer token with the Supabase Auth `/auth/v1/user` endpoint.
+- Rejects missing/invalid sessions and fails closed if the server-side Supabase verifier is not configured.
+- Uses the verified Supabase user ID for AI gateway usage attribution, overriding any client-supplied ID.
+- Removes wildcard CORS headers from the same-origin AI API.
+- Restricts `/api/ai/override-policy` to administrators. VYRON's migration stores platform roles in `public.profiles.role`, gives authenticated users access only to their own profile row, and includes a database trigger that prevents self-changing that role. The override check therefore reads the verified caller's own role through the authenticated PostgREST session rather than trusting browser state or user-editable metadata.
+- Adds the canonical Supabase access token to the OpenAI, OpenRouter, LLM gateway and admin-model control requests.
+- Adds static security-contract checks to the offline validation suite.
+
+Configure server runtime variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or the documented publishable/legacy VITE equivalents) for the AI endpoints. Use only the public anon/publishable key for this user-token verification; never use the service-role key here. The real provider secrets remain server-side. The gateway endpoints will return 503 when the verifier is unconfigured and 401 when a request has no valid session.
+
+### Remaining gates before public phone use
+
+1. Confirm the live Supabase project URL and anon/publishable key are configured in the deployment's server environment.
+2. Confirm that the actual administrator account has the expected `profiles.role = 'admin'` record and that its authenticated session can read its own row through RLS.
+3. Validate all authenticated AI routes and admin policy behavior in a staging environment. Confirm no other client call site is still relying on unauthenticated gateway access.
+4. Run live browser testing for voice, camera, gestures, offline behavior and PWA installation on real Android and iOS devices.
+5. Link the VYRON repository to Base Code, inspect its live preview and review the generated changes/CI. Do not merge or publish the Base44-connected changes without the existing PR review.
+
+Base44 workspace/account access is not available in this execution environment; no Base44 project has been linked and no Base44 URL has been deployed.
