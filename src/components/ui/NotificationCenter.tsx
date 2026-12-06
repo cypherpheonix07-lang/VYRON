@@ -1,22 +1,26 @@
-import React, { useState } from "react";
-import { Bell, CheckCheck, Info, AlertTriangle, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { Bell, CheckCheck } from "lucide-react";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 export function NotificationCenter() {
-  const { notifications, unreadCount, loading, error, markAsRead, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, loading, error, markAsRead, markAllAsRead, refetch } = useNotifications();
   const [open, setOpen] = useState(false);
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (nextOpen) void refetch();
+      }}
+    >
       <DropdownMenuTrigger asChild>
         <button
           type="button"
