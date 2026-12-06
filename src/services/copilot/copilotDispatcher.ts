@@ -401,9 +401,12 @@ export class CopilotDispatcher {
       else if (activeModel === "MOCK_DETERMINISTIC") atherModel = "LOCAL_DETERMINISTIC";
 
       let specialistType: SpecialistType = "DATA_ANALYST";
-      if (session.activeSpecialist === "SECURITY_OFFICER") specialistType = "SECURITY_AUDITOR";
+      if (session.activeSpecialist === "SECURITY_ANALYST" || session.activeSpecialist === "SECURITY_OFFICER") specialistType = "SECURITY_AUDITOR";
+      else if (session.activeSpecialist === "ARCHITECTURE_ANALYST" || session.activeSpecialist === "ARCHITECTURE_CURATOR") specialistType = "SYSTEMS_ARCHITECT";
+      else if (session.activeSpecialist === "SYSTEM_DIAGNOSTICS") specialistType = "DATA_ANALYST";
+      else if (session.activeSpecialist === "REQUIREMENTS_ANALYST") specialistType = "RESEARCHER";
+      else if (session.activeSpecialist === "REPORT_GENERATOR") specialistType = "CORE_ENGINEER";
       else if (session.activeSpecialist === "RELEASE_GATE_KEEPER") specialistType = "CRITIC";
-      else if (session.activeSpecialist === "ARCHITECTURE_CURATOR") specialistType = "SYSTEMS_ARCHITECT";
       else if (session.activeSpecialist === "VERIFICATION_ENGINEER") specialistType = "CORE_ENGINEER";
       else if (session.activeSpecialist === "DATA_ANALYST" || text.toLowerCase().includes("dataset") || text.toLowerCase().includes("csv") || text.toLowerCase().includes("missing")) specialistType = "DATA_ANALYST";
       else specialistType = "CORE_ENGINEER";
