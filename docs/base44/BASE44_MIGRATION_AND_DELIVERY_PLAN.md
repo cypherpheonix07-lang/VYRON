@@ -217,8 +217,9 @@ This table distinguishes the first implemented assistant milestone from capabili
 | CPU/GPU/RAM/network and battery monitor | /app/status uses fixed illustrative metrics. The task queue monitor calls the Python engine but supplies sample fallback worker/queue records on errors. No browser battery API or system resource metrics were found | **Not yet truthful live device telemetry** |
 | Weather | No Open-Meteo or equivalent weather integration found in code search | **Not implemented** |
 | Public web search | Existing /app/search and semanticSearch perform VYRON record/tool discovery; no DuckDuckGo web search adapter was found | **Internal search exists; public web search not implemented** |
-| Calendar UI | A reusable calendar UI component exists, but a connected event store or create/edit reminder flow was not confirmed | **Primitive exists; calendar/reminder workflow not implemented** |
-| Notifications | Notifications route and Supabase query exist; hook falls back to default example notifications after empty/error responses | **Partial; fallback data must be labeled or removed for live mode** |
+| Calendar UI | A reusable calendar UI component exists. The new WorkPulse personal workspace now persists task due times and reminder times per user; it does not yet provide a month-grid calendar or scheduled background delivery | **Task due/reminder data implemented; calendar UI and background scheduling remain** |
+| Personal tasks and notes | `personal_items` migration creates user-owned tasks/notes with RLS; `PersonalWorkspacePage` supports create/edit/complete/archive/delete and due/reminder timestamps. Demo changes stay in component memory and never write to Supabase | **Implemented in feature branch; database migration must be applied to the linked Supabase project** |
+| Notifications | The header notification hook now uses sample records only in Demo Mode; live accounts show actual rows, a truthful empty state or a visible query error. A new RLS update policy allows users to mark their own notifications read | **Live notification truthfulness and read-state policy implemented; push delivery remains separate** |
 | Notes and long-term memory | Copilot memory has layered types and localStorage persistence, with strict demo/production mode distinction | **Copilot memory exists; personal notes workspace not confirmed** |
 | Media controls | No MediaSession integration or media player control surface found | **Not implemented** |
 | Authentication | Existing Supabase PKCE/OAuth/profile/role system is already in place | **Existing foundation; do not replace with gesture or face recognition** |
@@ -228,7 +229,7 @@ This table distinguishes the first implemented assistant milestone from capabili
 ### Next build order after this assistant milestone
 
 1. Truthful device telemetry panel. Use browser Battery Status and Network Information APIs only when the current browser exposes them. Label hardwareConcurrency as a logical-thread hint, performance.memory as JavaScript heap (not total system RAM), and WebGPU as capability (not GPU utilization). Never fabricate total CPU/GPU/RAM utilization.
-2. Personal tasks, reminders and notes with authenticated persistence, user/tenant ownership, due-time handling, and permission-safe notifications. Reuse the existing task and notification infrastructure where appropriate.
+2. Month-grid calendar, task recurrence/timezone controls, and trusted scheduled/background reminder delivery. The first private tasks/notes and while-open reminder slice is already implemented on this branch; do not claim background push support.
 3. Weather and public search through secured server-side adapters with source attribution and explicit unavailable states.
 4. Media controls using MediaSession when a supported media session exists; do not claim to control unrelated operating-system players from an ordinary web page.
 5. PWA device acceptance: test Android Chrome and iOS Safari install behavior, manifest/icon rendering, cache version rollover, HTTPS camera permissions and offline navigation without exposing private data.
@@ -297,3 +298,42 @@ Configure server runtime variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or th
 5. Link the VYRON repository to Base Code, inspect its live preview and review the generated changes/CI. Do not merge or publish the Base44-connected changes without the existing PR review.
 
 Base44 workspace/account access is not available in this execution environment; no Base44 project has been linked and no Base44 URL has been deployed.
+
+
+## 12. Personal workspace and notification truthfulness milestone (2026-12-06)
+
+### User-owned tasks, notes and reminders
+
+The working branch adds:
+- `public.personal_items` with owner ID defaulted by `auth.uid()`, task/note type, title/body, open/completed/archived status, priority, due timestamp, reminder timestamp, local timezone label, reminder claim timestamp and created/updated timestamps.
+- RLS SELECT/INSERT/UPDATE/DELETE policies scoped to the authenticated user's own rows.
+- A typed Supabase query-builder service at `src/services/personalWorkspace/personalItemsService.ts`. No service-role key is used in the client.
+- The `/app/workpulse/personal-tasks` screen and app navigation entry, with create/edit/complete/reopen/archive/delete controls and filters.
+- Demo mode is explicitly isolated: item changes are in component memory only and are never written to Supabase.
+- Browser reminders are opt-in. The page requests Notification permission only after the user clicks Enable reminders, checks due items while the page is visible, and uses an atomic database claim to avoid duplicate notifications from multiple open tabs.
+
+**Reminder limitation:** the current implementation is not a scheduled or background push service. The browser must have VYRON open and visible for reminders to be checked. Service-worker push, server scheduling and delivery retries remain unimplemented.
+
+### Migration delivery
+
+Two identical migration copies are committed:
+- CLI migration: `supabase/migrations/20261206070000_personal_workspace_items.sql`
+- Architecture mirror: `12 — DATABASE PLATFORM/supabase/migrations/20261206070000_personal_workspace_items.sql`
+
+Applying the migration to the actual Supabase project remains a deployment/database-owner step. GitHub repository changes do not automatically mutate the live database.
+
+### Live notification correction
+
+The existing notification header hook used its demo fixtures when a live query returned no rows or failed. That behavior could present example alerts as if they were real. It now:
+- Uses example records only in Demo Mode.
+- Leaves an empty live query empty.
+- Displays a real query error rather than silently substituting sample data.
+- Adds the missing owner-scoped UPDATE policy for notification read state.
+
+### Required acceptance before live use
+
+1. Apply the migration in a development Supabase project and verify each CRUD operation with two different test users; neither user may see or mutate the other's items.
+2. Verify an authenticated user can add/edit/complete/archive/delete items; verify the database owner_id is assigned by auth.uid().
+3. Test reminder permission denied, granted, tab hidden, two open tabs and duplicate claim cases.
+4. Confirm no notification is delivered while the page is closed; implement a secured scheduled/push worker before claiming background reminders.
+5. Test the WorkPulse path and PWA route on a physical phone.
