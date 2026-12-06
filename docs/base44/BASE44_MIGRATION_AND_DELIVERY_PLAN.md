@@ -1,6 +1,6 @@
 # VYRON → Base44 Migration and Delivery Plan
 
-**Status:** Discovery complete · Assistant UI, PWA foundation and AI gateway authentication hardening committed to feature/vyron-base44-assistant-shell · Base44 workspace not yet linked  
+**Status:** Discovery complete · Assistant UI, PWA, AI gateway authentication and Personal Workspace reminder milestone implemented on `feature/vyron-base44-assistant-shell` · GitHub CI green at source checkpoint `0d8e1136ea76376a04e31a3d16c6109bcb8fcb5e` · Netlify preview still failing · Base44 workspace not yet linked  
 **Repository:** cypherpheonix07-lang/VYRON  
 **Audited default branch:** main  
 **Audit date:** 2026-12-06
@@ -142,6 +142,20 @@ Gesture mapping currently implemented:
 - Peace sign: collapse/expand the profile/control dock.
 - Call-me sign: begin voice input.
 - Fist: enter the reversible sleep overlay.
+
+### Current Personal Workspace and reminder delivery update — 2026-12-06
+
+The working branch also contains a private tasks-and-notes workspace at `/app/workpulse/personal-tasks`. Its CLI migration and architecture-folder mirror create `public.personal_items`, owner-scoped RLS and due-reminder indexing. Demo data remains in component memory only.
+
+Reminder behavior now has a durable in-app path:
+- When the page is open and visible, due open tasks are atomically claimed.
+- In live mode, a due reminder is inserted into `public.notifications` for the signed-in user. The migration sets `notifications.user_id DEFAULT auth.uid()` explicitly so the insert works even when an earlier VYRON migration created the table without a default.
+- A same-tab `vyron:notifications-updated` event refreshes the global badge/feed, and opening the notification dropdown also refetches current rows.
+- Browser notification pop-ups are optional. No background scheduler or push service is implemented; reminder checks do not run while VYRON is closed or the page is hidden.
+
+The current offline verification suite includes 37 static assertions for this feature. GitHub Actions run `47673044071` passed dependency install, TypeScript, ESLint, production build and offline suites for source commit `0d8e1136ea76376a04e31a3d16c6109bcb8fcb5e`.
+
+**Deployment caveat:** Netlify reports its Deploy Preview failed for that source commit. The deploy log is available only through the Netlify project: `https://app.netlify.com/projects/vyron369/deploys/6b158cb24ce2698b4e4bf981`. The failure cause has not been verified. Base44 remains unlinked, and no live Base44 preview, live Supabase test or physical mobile camera/voice session has been completed.
 
 ## 6. Acceptance checklist
 
