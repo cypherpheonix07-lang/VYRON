@@ -196,3 +196,41 @@ Use the isolated/local development mode first. Do not use a remote mode that wri
 - The code branch has not yet been built or browser-tested in this environment. A CI/preview build and live interaction test are required before merge.
 
 **Do not mark migration complete until Base44 preview and parity evidence exist.**
+
+
+## 9. Original JARVIS prompt — requirement traceability
+
+This table distinguishes the first implemented assistant milestone from capabilities that exist in VYRON under different labels and capabilities that remain unbuilt. “Exists” means code was inspected; it does not automatically mean that its upstream backend is currently online or that its data is live.
+
+| Original requirement | Repository evidence / current state | Delivery status |
+|---|---|---|
+| JARVIS-style chat and multi-agent intelligence | Existing Copilot Studio, central dispatcher, ATHER orchestration, specialist agents, tools, context and memory | **Existing foundation reused** |
+| Five assistant identities | Five profile selector maps to the existing specialist types and updates the Copilot session; inner Studio header reflects selected persona | **Implemented in this branch** |
+| Cinematic reactor launch | Reactor boot overlay with skip/replay and reduced-motion handling | **Implemented in this branch** |
+| Voice input | Browser speech recognition; transcript is inserted into the existing composer for review, never auto-sent | **Implemented in this branch** |
+| Voice output | Explicit browser speech-synthesis control for the latest assistant answer; speech is stopped on sleep/route cleanup | **Implemented in this branch** |
+| Always-on wake word | Not implemented. Browsers do not provide reliable cross-browser always-on wake-word behavior in background tabs | **Not implemented; do not claim always-on** |
+| Hand gestures | Opt-in MediaPipe landmark detection with confidence, stable-frame threshold, cooldown, cleanup and manual controls | **Implemented in this branch; browser/device QA remains** |
+| Gesture approval/cancellation | Thumbs-up approves one visible pending action; open palm rejects a single pending approval and stops voice input. It does not claim to cancel an in-flight generation | **Implemented with bounded semantics** |
+| Phone accessibility/share | Share action produces the deployed-origin /app/chat URL and tells the recipient to sign in on their own device; localhost is rejected with a deployment hint | **Implemented in this branch; no public URL deployed** |
+| Installable PWA / service worker | No app manifest or service worker registration was found in the audited public/source tree | **Not implemented** |
+| CPU/GPU/RAM/network and battery monitor | /app/status uses fixed illustrative metrics. The task queue monitor calls the Python engine but supplies sample fallback worker/queue records on errors. No browser battery API or system resource metrics were found | **Not yet truthful live device telemetry** |
+| Weather | No Open-Meteo or equivalent weather integration found in code search | **Not implemented** |
+| Public web search | Existing /app/search and semanticSearch perform VYRON record/tool discovery; no DuckDuckGo web search adapter was found | **Internal search exists; public web search not implemented** |
+| Calendar UI | A reusable calendar UI component exists, but a connected event store or create/edit reminder flow was not confirmed | **Primitive exists; calendar/reminder workflow not implemented** |
+| Notifications | Notifications route and Supabase query exist; hook falls back to default example notifications after empty/error responses | **Partial; fallback data must be labeled or removed for live mode** |
+| Notes and long-term memory | Copilot memory has layered types and localStorage persistence, with strict demo/production mode distinction | **Copilot memory exists; personal notes workspace not confirmed** |
+| Media controls | No MediaSession integration or media player control surface found | **Not implemented** |
+| Authentication | Existing Supabase PKCE/OAuth/profile/role system is already in place | **Existing foundation; do not replace with gesture or face recognition** |
+| Base44 migration | Migration plan and Base44 agent prompt are committed; no Base44 workspace/project is linked in this execution | **Preparation only; platform migration not started** |
+
+### Next build order after this assistant milestone
+
+1. Truthful device telemetry panel. Use browser Battery Status and Network Information APIs only when the current browser exposes them. Label hardwareConcurrency as a logical-thread hint, performance.memory as JavaScript heap (not total system RAM), and WebGPU as capability (not GPU utilization). Never fabricate total CPU/GPU/RAM utilization.
+2. Personal tasks, reminders and notes with authenticated persistence, user/tenant ownership, due-time handling, and permission-safe notifications. Reuse the existing task and notification infrastructure where appropriate.
+3. Weather and public search through secured server-side adapters with source attribution and explicit unavailable states.
+4. Media controls using MediaSession when a supported media session exists; do not claim to control unrelated operating-system players from an ordinary web page.
+5. PWA manifest, icons, service-worker caching and installability only after testing TanStack Start/Nitro asset routing, cache invalidation and auth-safe offline behavior.
+6. Base44 entity/function adapters and data parity work in the isolated Base44 environment.
+
+Do not mark any row complete from a static card, fallback fixture, UI component or architecture document alone. Require live service evidence or a documented browser capability test.
