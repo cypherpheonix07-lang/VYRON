@@ -238,10 +238,11 @@ export function VyronAssistantExperience() {
     }
     if (gesture === "FIST") {
       stopVoice();
+      stopCamera();
       setLocked(true);
-      setFeedback("Sleep lock enabled. Tap Resume to return to the assistant.");
+      setFeedback("Sleep lock enabled. Camera and voice input have been stopped. Tap Resume to return to the assistant.");
     }
-  }, [mode, startVoice, stopVoice]);
+  }, [mode, startVoice, stopVoice, stopCamera]);
 
   const startCamera = useCallback(async () => {
     if (cameraBusy || cameraActive || !videoRef.current) return;
@@ -355,6 +356,11 @@ export function VyronAssistantExperience() {
 
   const sharePhoneLink = async () => {
     const url = window.location.origin + "/app/chat";
+    if (["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+      setPhoneUrl("");
+      setCopyState("This is a localhost URL and cannot be opened from your phone. Publish the app over HTTPS first.");
+      return;
+    }
     setPhoneUrl(url);
     try {
       if (navigator.share) {
@@ -382,7 +388,7 @@ export function VyronAssistantExperience() {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#050b14] text-slate-100">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#070C0B] text-slate-100">
       <style>{[
         ".vyron-reactor-stage{perspective:1000px;transform-style:preserve-3d}",
         ".vyron-reactor-core{transform-style:preserve-3d;animation:vyron-core-breathe 2.8s ease-in-out infinite}",
@@ -430,7 +436,7 @@ export function VyronAssistantExperience() {
         </div>
       )}
 
-      <div className="border-b border-cyan-300/10 bg-[#07111f]/95 px-3 py-3 backdrop-blur-xl sm:px-5">
+      <div className="border-b border-cyan-300/10 bg-[#101A18]/95 px-3 py-3 backdrop-blur-xl sm:px-5">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-cyan-300/25 bg-cyan-300/10 text-cyan-200">
@@ -454,7 +460,7 @@ export function VyronAssistantExperience() {
 
         {phoneUrl && (
           <div className="mx-auto mt-3 flex max-w-[1600px] flex-wrap items-center gap-2 rounded-lg border border-cyan-300/20 bg-cyan-300/5 px-3 py-2 text-[11px]">
-            <span className="text-slate-400">Open this authenticated assistant on your phone:</span>
+            <span className="text-slate-400">Open this assistant on your phone (sign in there):</span>
             <a href={phoneUrl} className="break-all font-mono text-cyan-200 underline underline-offset-2">{phoneUrl}</a>
             <button
               onClick={async () => {
