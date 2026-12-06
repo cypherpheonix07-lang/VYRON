@@ -6,6 +6,9 @@ on:
     paths:
       - "src/components/copilot/**"
       - "src/routes/app.chat.tsx"
+      - "src/routes/__root.tsx"
+      - "src/components/pwa/**"
+      - "public/**"
       - "docs/base44/**"
       - ".github/workflows/vyron-assistant-validation.yml"
       - "package.json"
