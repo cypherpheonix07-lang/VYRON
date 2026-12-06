@@ -193,7 +193,7 @@ Use the isolated/local development mode first. Do not use a remote mode that wri
 - A feature branch exists and the first assistant UI changes are committed there.
 - No authenticated Base44 workspace/app ID or Base44 CLI session is available in this execution environment.
 - Therefore no Base44 app has been linked, no Base44 backend has been provisioned, no secrets have been entered, and no Base44 URL has been deployed.
-- GitHub Actions has validated earlier assistant/PWA commits with typecheck, lint, production build and offline journey suites. The latest combined security/PWA revision is under validation; no physical-phone camera/speech session or Base44 preview has been exercised.
+- GitHub Actions run `47645700216` for branch head `fd766ec0d342a29bf40365c1f4f47376fc483628` passed TypeScript typecheck, ESLint, production build and the complete offline journey suite, including PWA and AI-gateway safety checks. No physical-phone camera/speech session, live Supabase session or Base44 preview has been exercised.
 
 **Do not mark migration complete until Base44 preview and parity evidence exist.**
 
