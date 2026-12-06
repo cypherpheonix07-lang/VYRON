@@ -37,6 +37,7 @@ for (const required of [
 assert.ok(cliMigration.includes("personal_items_update_own"), "personal item updates must be owner-scoped");
 assert.ok(cliMigration.includes("Users can update own notifications"), "notification read-state updates must have an RLS policy");
 assert.ok(cliMigration.includes("CREATE TABLE IF NOT EXISTS public.notifications"), "the Supabase CLI migration must not assume notification table bootstrap from an external folder");
+assert.ok(cliMigration.includes("ALTER TABLE public.notifications ALTER COLUMN user_id SET DEFAULT auth.uid()"), "existing notification tables must default reminder ownership to the authenticated user");
 
 assert.ok(service.includes('.from("personal_items")'), "personal item service must use the Supabase query builder");
 assert.ok(service.includes(".is(\"reminder_notified_at\", null)"), "reminder claims must be atomic and one-time");
