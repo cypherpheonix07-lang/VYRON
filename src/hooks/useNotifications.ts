@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useDemoMode } from "@/contexts/DemoModeContext";
 
+export const NOTIFICATIONS_UPDATED_EVENT = "vyron:notifications-updated";
+
 export interface NotificationItem {
   id: string;
   title: string;
@@ -78,6 +80,13 @@ export function useNotifications() {
 
   useEffect(() => {
     void fetchNotifications();
+    if (typeof window === "undefined") return;
+
+    const handleNotificationsUpdated = () => {
+      void fetchNotifications();
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleNotificationsUpdated);
+    return () => window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, handleNotificationsUpdated);
   }, [fetchNotifications]);
 
   const markAsRead = async (id: string) => {
