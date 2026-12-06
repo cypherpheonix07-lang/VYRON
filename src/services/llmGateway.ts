@@ -9,6 +9,7 @@
  */
 
 import { supabase } from "../lib/supabaseClient";
+import { getGatewayAuthHeaders } from "./ai/gatewayAuth";
 
 // ─── Interfaces & Response Contracts ─────────────────────────────────────────
 
@@ -303,7 +304,7 @@ async function invokeGateway<T = unknown>(
     try {
       const serverRes = await fetch("/api/ai/gateway", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await getGatewayAuthHeaders(),
         body: JSON.stringify({
           task,
           projectId: projectId || null,

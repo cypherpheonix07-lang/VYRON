@@ -16,6 +16,7 @@ import {
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabaseClient";
+import { getGatewayAuthHeaders } from "@/services/ai/gatewayAuth";
 
 import { PageHeader, SectionCard, ScoreBar } from "@/components/brahma/primitives";
 import { Button } from "@/components/ui/button";
@@ -184,7 +185,7 @@ function AdminModelsPage() {
     async function loadData() {
       try {
         // 1. Fetch live Gateway Health from server
-        const healthRes = await fetch("/api/ai/health");
+        const healthRes = await fetch("/api/ai/health", { headers: await getGatewayAuthHeaders() });
         if (healthRes.ok) {
           const healthData = await healthRes.json();
           setGatewayStatus(healthData.status || "HEALTHY");
@@ -198,7 +199,7 @@ function AdminModelsPage() {
         }
 
         // 2. Fetch live Gateway Observability
-        const obsRes = await fetch("/api/ai/observability");
+        const obsRes = await fetch("/api/ai/observability", { headers: await getGatewayAuthHeaders() });
         if (obsRes.ok) {
           const obsData = await obsRes.json();
           setSpendStats({
@@ -264,7 +265,7 @@ function AdminModelsPage() {
     try {
       const res = await fetch("/api/ai/test-connection", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await getGatewayAuthHeaders(),
         body: JSON.stringify({ provider }),
       });
       const data = await res.json();

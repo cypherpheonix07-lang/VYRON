@@ -100,6 +100,14 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
+const COPILOT_PERSONA_LABELS: Record<string, string> = {
+  ARCHITECTURE_ANALYST: "J.A.R.V.I.S.",
+  SYSTEM_DIAGNOSTICS: "F.R.I.D.A.Y.",
+  SECURITY_ANALYST: "E.D.I.T.H.",
+  REQUIREMENTS_ANALYST: "K.A.R.E.N.",
+  REPORT_GENERATOR: "V.E.R.O.N.I.C.A.",
+};
+
 export function CopilotFullScreenStudio() {
   const {
     mode,
@@ -114,6 +122,20 @@ export function CopilotFullScreenStudio() {
   } = useCopilot();
 
   const [inputText, setInputText] = useState("");
+  // Bridge locally recognized speech into the existing composer. Voice never auto-sends.
+  useEffect(() => {
+    const handleVoiceTranscript = (event: Event) => {
+      const detail = (event as CustomEvent<{ transcript?: string }>).detail;
+      const transcript = detail?.transcript?.trim();
+      if (transcript) {
+        setInputText((current) => current.trim() ? `${current.trim()} ${transcript}` : transcript);
+      }
+    };
+    window.addEventListener("vyron:voice-transcript", handleVoiceTranscript);
+    return () => window.removeEventListener("vyron:voice-transcript", handleVoiceTranscript);
+  }, []);
+
+
   const [studioMode, setStudioModeState] = useState<StudioExperienceMode>("CHAT");
   const [activeInspectorTab, setActiveInspectorTab] = useState<
     | "plan"
@@ -539,10 +561,15 @@ export function CopilotFullScreenStudio() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-black tracking-tight text-foreground">
+                <h2
+                  aria-label={mode === "DEMO"
+                    ? "ATHER Demo Copilot Studio"
+                    : `ATHER Chatbot — ${COPILOT_PERSONA_LABELS[activeSpecialist || ""] || "VYRON"} — Cognitive Intelligence Studio`}
+                  className="text-base font-black tracking-tight text-foreground"
+                >
                   {mode === "DEMO"
                     ? "ATHER Demo Copilot Studio"
-                    : "ATHER Chatbot — Cognitive Intelligence Studio"}
+                    : `${COPILOT_PERSONA_LABELS[activeSpecialist || ""] || "VYRON"} — Cognitive Intelligence Studio`}
                 </h2>
                 <Badge
                   variant="outline"
@@ -659,7 +686,7 @@ export function CopilotFullScreenStudio() {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div id="vyron-copilot-chat-stream" className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -771,7 +798,7 @@ export function CopilotFullScreenStudio() {
             ))}
 
             {pendingApproval && (
-              <div className="p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-2">
+              <div id="vyron-pending-approval" className="p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
                   <AlertTriangle className="size-4" />
                   <span>Approval Required: {pendingApproval.label}</span>

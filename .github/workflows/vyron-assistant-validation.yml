@@ -1,0 +1,81 @@
+name: VYRON assistant feature validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/components/copilot/**"
+      - "src/components/workpulse/**"
+      - "src/components/brahma/app-shell.tsx"
+      - "src/services/personalWorkspace/**"
+      - "src/hooks/useNotifications.ts"
+      - "src/components/ui/NotificationCenter.tsx"
+      - "src/routes/app.workpulse.$subpage.tsx"
+      - "supabase/migrations/**"
+      - "12 — DATABASE PLATFORM/supabase/migrations/**"
+      - "scripts/verify-personal-workspace.mjs"
+      - "src/routes/app.chat.tsx"
+      - "src/routes/__root.tsx"
+      - "src/routes/app.admin.models.tsx"
+      - "src/components/pwa/**"
+      - "src/server.ts"
+      - "src/server/ai/**"
+      - "src/services/ai/**"
+      - "src/services/llmGateway.ts"
+      - "public/**"
+      - "scripts/verify-pwa-safety.mjs"
+      - "scripts/verify-ai-gateway-auth.mjs"
+      - "docs/base44/**"
+      - ".github/workflows/vyron-assistant-validation.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Typecheck, lint, build and offline journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Non-secret placeholders used only to compile the client bundle.
+      # Never use these values in a deployed environment.
+      VITE_SUPABASE_URL: https://build.invalid.supabase.co
+      VITE_SUPABASE_ANON_KEY: build-only-placeholder-anon-key
+      VITE_ENABLE_DEMO: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.19.0"
+          cache: npm
+
+      - name: Pin canonical npm toolchain
+        run: npm install --global npm@12.0.2
+
+      - name: Report package manager version
+        run: npm --version
+
+      - name: Install dependencies
+        # Test whether this repository's tracked peer-resolution tree requires
+        # npm's legacy peer resolver; do not rewrite the lockfile in this feature PR.
+        run: npm ci --legacy-peer-deps
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Offline journey suites
+        run: npm run test:offline

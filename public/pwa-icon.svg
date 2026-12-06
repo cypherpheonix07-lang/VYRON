@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="VYRON">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#122D49"/>
+      <stop offset="100%" stop-color="#020711"/>
+    </radialGradient>
+    <radialGradient id="core">
+      <stop offset="0%" stop-color="#D7FCFF"/>
+      <stop offset="35%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity=".12"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="#67E8F9" stroke-width="9" opacity=".84">
+    <path d="M256 66 420 160v192L256 446 92 352V160z" opacity=".8"/>
+    <ellipse cx="256" cy="256" rx="148" ry="64" transform="rotate(55 256 256)"/>
+    <ellipse cx="256" cy="256" rx="148" ry="64" transform="rotate(-55 256 256)"/>
+    <ellipse cx="256" cy="256" rx="148" ry="64" transform="rotate(0 256 256)" opacity=".6"/>
+  </g>
+  <circle cx="256" cy="256" r="66" fill="url(#core)"/>
+  <circle cx="256" cy="256" r="24" fill="#F0FDFF"/>
+</svg>
