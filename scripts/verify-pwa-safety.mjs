@@ -17,7 +17,7 @@ assert.ok(manifest.icons.some((icon) => icon.src === "/pwa-icon.svg"), "PWA icon
 
 assert.match(serviceWorker, /request\.mode\s*===\s*"navigate"/, "navigation requests should have an explicit offline policy");
 assert.match(serviceWorker, /fetch\(request\)\.catch/, "navigation should use the network first");
-assert.match(serviceWorker, /caches\.match\(OFFLINE_URL\)/, "offline navigation should use the offline page");
+assert.match(serviceWorker, /cache\.match\(OFFLINE_URL\)/, "offline navigation should use the cached offline page");
 for (const privatePrefix of ["/api/", "/auth/", "/dashboard/", "/app/", "/admin/"]) {
   assert.ok(
     serviceWorker.includes(`url.pathname.startsWith("${privatePrefix}")`),
