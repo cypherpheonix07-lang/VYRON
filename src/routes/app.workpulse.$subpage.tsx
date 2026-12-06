@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SubpageWorkspace } from "@/components/subpages/SubpageWorkspace";
+import { PersonalWorkspacePage } from "@/components/workpulse/PersonalWorkspacePage";
 
 export const Route = createFileRoute("/app/workpulse/$subpage")({
   head: ({ params }) => ({
@@ -13,5 +14,6 @@ export const Route = createFileRoute("/app/workpulse/$subpage")({
 
 function WorkPulseSubpage() {
   const { subpage } = Route.useParams();
+  if (subpage === "personal-tasks") return <PersonalWorkspacePage />;
   return <SubpageWorkspace slug={subpage} categoryGroup="N24" />;
 }
