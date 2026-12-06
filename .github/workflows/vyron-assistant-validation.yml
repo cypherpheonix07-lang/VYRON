@@ -14,6 +14,8 @@ on:
       - "src/services/ai/**"
       - "src/services/llmGateway.ts"
       - "public/**"
+      - "scripts/verify-pwa-safety.mjs"
+      - "scripts/verify-ai-gateway-auth.mjs"
       - "docs/base44/**"
       - ".github/workflows/vyron-assistant-validation.yml"
       - "package.json"
