@@ -55,4 +55,4 @@ assert.ok(!notificationHook.includes("setNotifications(DEFAULT_NOTIFICATIONS)"),
 assert.ok(notificationHook.includes("setError(errorMessage(fetchError))"), "live notification query failures must be visible");
 assert.ok(notificationCenter.includes("Notifications unavailable:"), "notification UI must display live query errors");
 
-console.log("Personal workspace and notification checks: 21 assertions passed.");
+console.log("Personal workspace and notification checks: 27 assertions passed.");
