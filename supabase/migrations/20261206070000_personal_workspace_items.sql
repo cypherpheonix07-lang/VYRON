@@ -90,3 +90,12 @@ CREATE TRIGGER trg_personal_items_updated_at
   EXECUTE FUNCTION public.set_personal_items_updated_at();
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.personal_items TO authenticated;
+
+-- Allow signed-in users to update their own read state.
+DROP POLICY IF EXISTS "Users can update own notifications" ON public.notifications;
+CREATE POLICY "Users can update own notifications"
+  ON public.notifications
+  FOR UPDATE
+  TO authenticated
+  USING (user_id = (SELECT auth.uid()))
+  WITH CHECK (user_id = (SELECT auth.uid()));
