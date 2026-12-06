@@ -6,6 +6,7 @@ import { modelRouter } from "./server/ai/modelRouter";
 import { openAiServerAdapter } from "./server/ai/adapters/openAiServerAdapter";
 import { openRouterServerAdapter } from "./server/ai/adapters/openRouterServerAdapter";
 import { providerRegistry } from "./server/ai/providerRegistry";
+import { authenticateSupabaseRequest } from "./server/ai/requestAuth";
 
 function renderFallbackErrorHtml(): string {
   return `<!doctype html>
@@ -96,14 +97,28 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 const jsonHeaders = {
   "Content-Type": "application/json",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Cache-Control": "no-store",
 };
 
 async function handleAiServerRoutes(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   const path = url.pathname;
+
+  // All AI gateway routes are same-origin and require a verifiable Supabase
+  // session. Cross-origin wildcard access is deliberately disabled.
+  const authResult = path.startsWith("/api/ai/")
+    ? await authenticateSupabaseRequest(request)
+    : undefined;
+  if (authResult && !authResult.ok) return authResult.response;
+  const authenticatedUser = authResult?.ok ? authResult.user : undefined;
+
+  if (path === "/api/ai/override-policy" && request.method === "POST" &&
+      authenticatedUser?.role !== "admin") {
+    return new Response(
+      JSON.stringify({ ok: false, error: { code: "ADMIN_REQUIRED", message: "Only a verified administrator can change model routing policy." } }),
+      { status: 403, headers: jsonHeaders },
+    );
+  }
 
   if (path === "/favicon.svg") {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0B132B"/><path d="M16 6L24.66 11V21L16 26L7.34 21V11L16 6Z" stroke="#22D3EE" stroke-width="2.2" stroke-linejoin="round" fill="rgba(34, 211, 238, 0.15)"/><circle cx="16" cy="16" r="3" fill="#6366F1"/></svg>`;
@@ -144,10 +159,6 @@ async function handleAiServerRoutes(request: Request): Promise<Response | null> 
     });
   }
 
-  if (request.method === "OPTIONS" && path.startsWith("/api/ai")) {
-    return new Response(null, { status: 204, headers: jsonHeaders });
-  }
-
   if (path === "/api/ai/health") {
     const health = await gatewayEngine.getHealth();
     return new Response(JSON.stringify(health), { status: 200, headers: jsonHeaders });
@@ -173,6 +184,7 @@ async function handleAiServerRoutes(request: Request): Promise<Response | null> 
         providerOverride: body.provider,
         modelOverride: body.model,
         temperature: body.temperature,
+        userId: authenticatedUser?.id,
       });
       return new Response(JSON.stringify(response), { status: 200, headers: jsonHeaders });
     } catch (err: unknown) {
@@ -195,6 +207,7 @@ async function handleAiServerRoutes(request: Request): Promise<Response | null> 
         tools: body.tools,
         structuredOutputSchema: body.structuredOutputSchema,
         projectId: body.projectId,
+        userId: authenticatedUser?.id,
       });
       return new Response(JSON.stringify(response), { status: 200, headers: jsonHeaders });
     } catch (err: unknown) {
@@ -228,6 +241,7 @@ async function handleAiServerRoutes(request: Request): Promise<Response | null> 
         modelOverride: body.model,
         structuredOutputSchema: body.structuredOutputSchema,
         projectId: body.projectId,
+        userId: authenticatedUser?.id,
       });
       return new Response(JSON.stringify(response), { status: 200, headers: jsonHeaders });
     } catch (err: unknown) {
@@ -293,7 +307,11 @@ async function handleAiServerRoutes(request: Request): Promise<Response | null> 
   if (path === "/api/ai/gateway" && request.method === "POST") {
     try {
       const body = await request.json();
-      const response = await gatewayEngine.execute(body);
+      const response = await gatewayEngine.execute({
+        ...body,
+        // The verified session identity always wins over any client-supplied ID.
+        userId: authenticatedUser?.id,
+      });
       return new Response(JSON.stringify(response), { status: 200, headers: jsonHeaders });
     } catch (err: unknown) {
       return new Response(
