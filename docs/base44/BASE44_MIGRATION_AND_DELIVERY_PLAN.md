@@ -234,3 +234,27 @@ This table distinguishes the first implemented assistant milestone from capabili
 6. Base44 entity/function adapters and data parity work in the isolated Base44 environment.
 
 Do not mark any row complete from a static card, fallback fixture, UI component or architecture document alone. Require live service evidence or a documented browser capability test.
+
+
+## 10. Verified CI evidence for the assistant branch
+
+**Latest validated branch head:** 2bb33a9f7f479d78d6f809a069d3b5bc288e6391  
+**GitHub Actions run:** https://github.com/cypherpheonix07-lang/VYRON/actions/runs/47642713972  
+**Final conclusion:** SUCCESS
+
+The validation workflow completed all steps on the latest code-bearing branch head:
+
+- [x] Dependency install completed using the repo's documented Node 24/npm 12 toolchain and peer-resolution compatibility flag.
+- [x] TypeScript typecheck passed.
+- [x] ESLint passed.
+- [x] Production Vite/Nitro build passed.
+- [x] Offline test: 10/10 complete journey verification steps passed.
+- [x] Offline test: 32/32 ATHER conversation/acceptance scenarios passed, including the screen-reader label and responsive-layout scenario.
+- [x] Offline test: 20/20 workspace-exit acceptance tests passed.
+- [x] Offline test: 12/12 workspace acceptance journeys passed.
+- [x] Offline test: 8/8 Part G connector checks passed.
+- [x] Remaining auth/deployment and fleet journey commands in the chained offline suite completed successfully (the overall workflow exited 0).
+
+This is repository CI evidence, not a substitute for live browser/camera/speech tests. No webcam session, mobile device, or Base44 preview has been exercised as part of this workflow.
+
+The branch has one later documentation-only traceability update after this validated code head; the latest source-code change is the ATHER specialist mapping listed above. Keep the PR in draft until the Base44 import/preview and manual browser acceptance work is completed.
