@@ -56,4 +56,11 @@ assert.ok(!notificationHook.includes("setNotifications(DEFAULT_NOTIFICATIONS)"),
 assert.ok(notificationHook.includes("setError(errorMessage(fetchError))"), "live notification query failures must be visible");
 assert.ok(notificationCenter.includes("Notifications unavailable:"), "notification UI must display live query errors");
 
-console.log("Personal workspace and notification checks: 28 assertions passed.");
+assert.ok(service.includes('.from("notifications")'), "reminders must persist in the authenticated in-app notification feed");
+assert.ok(page.includes("personalItemsService.createReminderNotification(item.title)"), "live reminders must create durable in-app notification rows");
+assert.ok(!page.includes('notificationPermission !== "granted" ||'), "reminder processing must not depend on browser notification permission");
+assert.ok(page.includes('notificationPermission === "granted"'), "browser pop-ups must remain optional");
+assert.ok(page.includes("!item.reminder_notified_at &&\n    new Date(item.reminder_at).getTime() <= Date.now()"), "the due badge must exclude reminders already delivered");
+assert.ok(center.includes("if (nextOpen) void refetch();"), "the notification feed must refresh when opened");
+
+console.log("Personal workspace and notification checks: 34 assertions passed.");
