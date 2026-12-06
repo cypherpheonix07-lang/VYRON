@@ -7,6 +7,7 @@
 import type { AIAdapter, AICompletionRequest, AICompletionResponse } from "../types.ts";
 import { generateVerificationHash } from "../cryptoUtils.ts";
 import { MockAIAdapter } from "./mockAdapter.ts";
+import { getGatewayAuthHeaders } from "../gatewayAuth";
 
 export class OpenAiAdapter implements AIAdapter {
   public id = "OPENAI_GPT4O" as const;
@@ -22,9 +23,7 @@ export class OpenAiAdapter implements AIAdapter {
     try {
       const res = await fetch("/api/ai/gateway", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: await getGatewayAuthHeaders(),
         body: JSON.stringify({
           task: request.taskType || "copilot",
           providerOverride: "openai",
