@@ -1,0 +1,198 @@
+# VYRON → Base44 Migration and Delivery Plan
+
+**Status:** Discovery complete · First assistant UI milestone committed to feature/vyron-base44-assistant-shell · Base44 workspace not yet linked  
+**Repository:** cypherpheonix07-lang/VYRON  
+**Audited default branch:** main  
+**Audit date:** 2026-12-06
+
+## 1. Executive decision
+
+Do not replace VYRON with a fresh Base44 starter and do not treat the existing application as an empty chatbot project.
+
+The inspected repository is a mature React/TypeScript engineering platform. Its production frontend is React 19 with TanStack Start/Router, Vite 8 and Nitro. It already has Supabase authentication, PostgreSQL data, storage/realtime integration, Supabase Edge Functions, and a separate Python FastAPI service mesh. It contains 90 numbered architecture domains and a large route/component/service inventory.
+
+The existing AI surface is already substantial:
+
+- /app/chat mounts CopilotFullScreenStudio.
+- /app/aether mounts AetherControlCenter.
+- copilotDispatcher is the common entry point for chat requests.
+- copilotContextEngine, contextMesh, historyRetrieval, copilotMemory, copilotAgentOrchestrator, copilotPlanner, copilotExecutionEngine, copilotToolRegistry, copilotActionEngine, and stageGateEngine already provide context, memory, bounded agents, plans, governed tools, approval and lifecycle controls.
+- aiRouter selects Claude, OpenAI, OpenRouter, Kimi or deterministic fallback adapters.
+- The server gateway already handles provider routing, usage metering, semantic/exact cache, budget caps, response provenance and artifact storage.
+
+**Recommended path:** use Base44 as the target app/runtime only after a controlled migration assessment. Preserve the current app and Supabase project as the baseline until functional parity is proven. Start with a preview/test environment. Migrate or adapt service by service; do not switch production traffic simply because the import wizard completes.
+
+## 2. What Base44 can import versus what must be engineered
+
+Base44's official Lovable migration path can read a connected Supabase project's schema and selected data, and can optionally import frontend source from GitHub. Its migration page says the importer reads the source Supabase project without modifying it. Base44 also documents a separate Base Code workflow for connecting an existing GitHub repository and working on it with AI.
+
+That is a useful starting point, but it does not prove that every custom VYRON runtime contract is automatically migrated. Treat the following as separate workstreams:
+
+| Existing VYRON capability | Migration treatment | Required evidence before cutover |
+|---|---|---|
+| React pages and UI components | Import through the supported GitHub/Base Code or Lovable flow, then resolve router/build/runtime incompatibilities | Every existing route renders; all major user journeys pass |
+| Supabase tables and records | Use the supported importer only after selecting and reviewing entities | Row-count reconciliation, representative record checks, relationship and constraint review |
+| Supabase Auth / OAuth / profile bootstrap | Recreate and configure Base44 identity only after defining a user migration and sign-in transition plan | Sign-up, sign-in, callback, password reset, role routing, MFA policy and account continuity tests |
+| PostgreSQL RLS / tenant policy | Re-express as Base44 entity/data permissions and backend authorization; do not assume a direct semantic translation | Adversarial cross-user and cross-role read/write tests |
+| Supabase Edge Functions | Port each required function to a Base44 backend function or keep it behind a secured external service during transition | Contract tests for request/response, authentication, quotas, retries, logs and secrets |
+| Realtime channels / broadcasts | Map to Base44 supported events/workflows or retain a compatible event service | Reconnect, delivery, duplicate, ordering and tenant-isolation tests |
+| Python FastAPI engine | Keep as a separately hosted service or deliberately port only the required functions | Health checks, latency/error budget, auth between services, network policy |
+| GitHub OAuth, webhook and repository tooling | Reconnect through Base44 connectors/custom OAuth or keep the current connector service | Scope review, token custody, webhook signature checks, repo-level permission tests |
+| LLM provider routing | Port behind server-side functions; keep keys in Base44 app secrets or a dedicated secret manager | Provider fallback, timeout, rate/cost metering, redaction and budget tests |
+| Local gesture/voice controls | Keep in the browser UI; no server-side webcam forwarding | Permission prompts, opt-out, mobile fallback, reduced-motion and cleanup tests |
+
+## 3. Non-negotiable architecture invariants
+
+1. **Preserve the existing VYRON source of truth until cutover approval.** Do not delete or overwrite Supabase resources during import.
+2. **No provider credentials in browser bundles.** Claude, OpenAI, OpenRouter, GitHub and service credentials must be used only from a trusted backend.
+3. **Personas are not permissions.** JARVIS, FRIDAY, EDITH, KAREN and VERONICA select specialist prompts/capability profiles. They never grant user, tenant or tool authority.
+4. **Keep one canonical request path.** The existing dispatcher is the current common chat entry point. A Base44 adapter must not create a competing direct model-call path from UI components.
+5. **Consequential writes require visible approval.** Preserve preview, approval, reject, audit and postcondition checks.
+6. **No fabricated telemetry or evidence.** Distinguish live observations, configured services, deterministic fallbacks, estimates and unavailable capabilities.
+7. **Camera is opt-in and local.** Hand landmarks are processed in the browser. Do not record or upload video. Stop camera tracks on disable, lock, route exit and tab visibility change.
+8. **Voice is review-before-send.** Browser speech recognition may populate the composer but must not silently dispatch a command.
+9. **Demo and production contexts stay isolated.** Do not share demo memories, data, connectors or approvals with normal mode.
+10. **No destructive migration or deployment without explicit human go/no-go.**
+
+## 4. Base44 migration workflow
+
+### Phase A — connect and baseline
+
+1. In Base44, use the supported existing-project flow:
+   - For the Lovable-style migration, connect the VYRON Supabase project and GitHub repository, then review which database entities will be imported.
+   - Alternatively, use Base Code to connect cypherpheonix07-lang/VYRON and work on the existing repository.
+2. Do not paste Supabase service-role credentials into GitHub, issue comments, source files or chat prompts. Enter a credential only into Base44's official secure migration form when that form explicitly requests it.
+3. Before importing, capture the Supabase schema, selected table row counts, auth configuration, bucket policies, Edge Function names, environment secret names and current deployment URLs.
+4. Confirm Base44 can build the repository's TanStack Start/Nitro entrypoint. If it cannot, choose a deliberate frontend adaptation plan or preserve the current VYRON frontend and use Base44 as a service layer. Do not silently rewrite routes to a different router.
+
+### Phase B — isolated import
+
+1. Create a Base44 development/test app or branch.
+2. Import a small representative entity set first: profiles, projects and the AI usage/artifact/routing data required by the selected workflow. Validate each table before importing the rest.
+3. Map user identity and roles explicitly. The current app contains Student, Faculty, Working Professional, Admin, Startup and Reviewer roles. Preserve the actual access decisions, not just role labels.
+4. Map tenant and project boundaries. Rebuild and test permissions for reads, inserts, updates, deletes, exports, uploads and function invocations.
+5. Import source code through the official route, then restore required dependencies and environment configuration without committing credentials.
+
+### Phase C — backend compatibility layer
+
+Build a typed adapter boundary so UI components remain independent of the backend vendor:
+
+- IdentityPort: current user, session lifecycle, OAuth callback, logout and role claims.
+- DataPort: profiles, projects, copilot sessions/messages, memories, tasks, notes and settings.
+- AICompletionPort: server-side model routing, normalized responses, usage and cost metadata.
+- ActionPort: preview, approval, reject, execute, idempotency and audit receipts.
+- RealtimePort: typed event subscription, reconnect and duplicate protection.
+- StoragePort: upload, signed URL, download and tenant-scoped access.
+- EngineeringPort: repository inspection, code health, analysis jobs and report generation.
+
+Implement a Supabase adapter first and a Base44 adapter second. Keep contracts identical and use test fixtures to compare their observable behavior. This allows a phased migration and a rollback path.
+
+### Phase D — service porting order
+
+Port only services needed by the user journeys being moved. Suggested order:
+
+1. Chat completion and provider secrets.
+2. User/profile lookup and roles.
+3. Conversation/session persistence and memory.
+4. Governed tool/action approvals and audit history.
+5. Projects, requirements and engineering reports.
+6. GitHub connector/OAuth and webhooks.
+7. Notifications and scheduled workflows.
+8. Remaining analytics, billing and admin services.
+
+For each Edge Function, write down the original request and response contract before porting it. Do not assume Deno/Supabase environment APIs, PostgREST behavior, PostgreSQL functions, triggers or RLS rules work unchanged in a Base44 function.
+
+### Phase E — dual-run and parity
+
+Run the original Supabase implementation and the Base44 preview against controlled test fixtures. Compare:
+- auth/user/role resolution
+- project ownership and tenant boundaries
+- chat request, response and model/provider attribution
+- token usage, cost and fallback indication
+- action approval and rejection state transitions
+- conversation history and memory scope
+- connector scopes, webhook verification and audit events
+- uploads, downloads and storage permissions
+- timeouts, retries, duplicate requests and network disconnects
+
+Record each mismatch in a parity ledger with severity, owner, remediation and retest evidence. Do not use production users as migration test fixtures.
+
+### Phase F — cutover and rollback
+
+Cut over only when all critical journeys pass and a human approves. Keep the old Supabase resources and deployment available during the rollback window. Use a controlled migration checkpoint, maintenance/compatibility window if required, final delta sync for records, DNS/domain decision, and an explicit rollback trigger. Never run simultaneous writes to both backends without an idempotent reconciliation design.
+
+## 5. First user-facing milestone
+
+The first branch adds a wrapper around the existing Copilot rather than replacing it:
+
+- Five selectable specialist identities: JARVIS, FRIDAY, EDITH, KAREN, VERONICA.
+- Cinematic reactor boot overlay with skip and replay behavior.
+- Phone share link generated from the deployed origin.
+- Opt-in camera permission and MediaPipe hand landmark processing.
+- Four-frame stability threshold, confidence threshold and gesture cooldown.
+- Voice input via browser speech recognition, inserted into the existing composer for review.
+- Camera cleanup and stop behavior.
+- A sleep overlay that is explicitly a convenience lock, not an authentication feature.
+- Approval gestures require exactly one visible pending approval. Otherwise, the user must use the on-screen approval card.
+
+Gesture mapping currently implemented:
+- Open palm: stop voice and reject a single pending approval; it does not claim to cancel every running tool or interrupt the model stream.
+- Thumbs up: approve only one clearly visible pending action when the landmark confidence threshold is met.
+- Index up/down: scroll the chat stream.
+- Peace sign: collapse/expand the profile/control dock.
+- Call-me sign: begin voice input.
+- Fist: enter the reversible sleep overlay.
+
+## 6. Acceptance checklist
+
+### Existing-platform regression
+- [ ] /login, /register, /onboarding and all role dashboards still work.
+- [ ] /app, /app/chat, /app/aether, /app/projects, /app/settings and connector routes still render.
+- [ ] Existing Copilot single-dispatch behavior, plans, specialist routing and evidence receipts remain intact.
+- [ ] Normal/demo isolation remains intact.
+
+### Assistant experience
+- [ ] Each persona switches the selected specialist in the shared Copilot store.
+- [ ] The selected persona is reflected in the assistant header and response attribution.
+- [ ] Intro is skippable, replayable and respects reduced motion.
+- [ ] Speech inserts draft text only; Enter/Send is still a deliberate user action.
+- [ ] Camera permission appears only after explicit click.
+- [ ] Gesture actions require stable frames, sufficient confidence and cooldown.
+- [ ] Open palm rejects only a single pending approval and does not misrepresent execution cancellation.
+- [ ] Thumbs up cannot approve if zero or multiple pending approvals exist or the card is not visible.
+- [ ] Camera tracks stop on disable, hidden tab and unmount.
+- [ ] Mobile viewport has no horizontal overflow; touch controls remain fully available without camera permission.
+- [ ] Phone share link uses the deployed HTTPS origin, not an unusable localhost URL.
+
+### Base44 parity
+- [ ] Every imported entity has explicit permission rules.
+- [ ] User and role mapping has been verified.
+- [ ] RLS-equivalent tests prove zero cross-user/tenant reads or writes.
+- [ ] All selected server functions have request/response contract tests.
+- [ ] Provider keys and service tokens are never exposed to the client.
+- [ ] Realtime, storage and GitHub connector journeys pass.
+- [ ] Build, lint, typecheck and offline journey suites pass on the Base44-connected branch.
+- [ ] Rollback rehearsal succeeds.
+
+## 7. Local Base44 CLI onboarding (when a Base44 app is linked)
+
+The official Base44 CLI requires Node.js 20.19.0 or newer. The repository inventory identifies a recent Node runtime in its original developer environment; verify the current machine before using the CLI.
+
+Example commands (do not run until the Base44 owner has created/linked the target app):
+
+    npx base44 login
+    npx base44 link
+    npx base44 --help
+    npx base44 dev
+
+Use the isolated/local development mode first. Do not use a remote mode that writes to the live app during discovery. Read the current CLI command help before running entity/function/site deployment commands. Keep Base44 secrets in the Base44 secret manager, not .env committed to Git.
+
+## 8. Current blockers and honest status
+
+- GitHub access is connected and repository write permission is available.
+- A feature branch exists and the first assistant UI changes are committed there.
+- No authenticated Base44 workspace/app ID or Base44 CLI session is available in this execution environment.
+- Therefore no Base44 app has been linked, no Base44 backend has been provisioned, no secrets have been entered, and no Base44 URL has been deployed.
+- The code branch has not yet been built or browser-tested in this environment. A CI/preview build and live interaction test are required before merge.
+
+**Do not mark migration complete until Base44 preview and parity evidence exist.**
