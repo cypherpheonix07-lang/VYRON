@@ -110,8 +110,13 @@ export function VyronAssistantExperience() {
 
   useEffect(() => {
     const session = copilotStore.getSession(mode);
-    setSelectedPersona(personaForSpecialist(session.activeSpecialist));
-    if (!session.activeSpecialist) copilotStore.setActiveSpecialist(mode, PERSONAS[0].specialist);
+    const matchingPersona = PERSONAS.find((persona) => persona.specialist === session.activeSpecialist);
+    if (matchingPersona) {
+      setSelectedPersona(matchingPersona.id);
+    } else {
+      setSelectedPersona("jarvis");
+      copilotStore.setActiveSpecialist(mode, PERSONAS[0].specialist);
+    }
   }, [mode]);
 
   useEffect(() => {
