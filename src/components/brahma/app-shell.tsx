@@ -169,6 +169,7 @@ export const NAV_DOMAINS: NavDomain[] = [
       { to: "/app/activity", label: "Activity Stream", icon: Activity, exact: true },
       { to: "/app/notifications", label: "System Alerts", icon: Bell, exact: true },
       { to: "/app/workpulse", label: "Workspace Pulse", icon: Activity, exact: true },
+      { to: "/app/workpulse/personal-tasks", label: "My Tasks & Notes", icon: CheckSquare, exact: false },
     ],
   },
   {
