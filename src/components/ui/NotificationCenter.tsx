@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export function NotificationCenter() {
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
+  const { notifications, unreadCount, loading, error, markAsRead, markAllAsRead } = useNotifications();
   const [open, setOpen] = useState(false);
 
   return (
@@ -50,9 +50,15 @@ export function NotificationCenter() {
         <DropdownMenuSeparator className="bg-border/60" />
 
         <div className="max-h-80 overflow-y-auto space-y-1 py-1">
-          {notifications.length === 0 ? (
+          {loading ? (
+            <div className="p-4 text-center text-xs text-muted-foreground">Loading notifications…</div>
+          ) : error ? (
+            <div role="status" className="p-4 text-center text-xs text-rose-300">
+              Notifications unavailable: {error}
+            </div>
+          ) : notifications.length === 0 ? (
             <div className="p-4 text-center text-xs text-muted-foreground">
-              No new notifications
+              No notifications yet
             </div>
           ) : (
             notifications.map((n) => (
