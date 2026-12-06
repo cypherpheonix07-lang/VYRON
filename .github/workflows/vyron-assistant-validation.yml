@@ -41,8 +41,13 @@ jobs:
       - name: Pin canonical npm toolchain
         run: npm install --global npm@12.0.2
 
+      - name: Report package manager version
+        run: npm --version
+
       - name: Install dependencies
-        run: npm ci
+        # Test whether this repository's tracked peer-resolution tree requires
+        # npm's legacy peer resolver; do not rewrite the lockfile in this feature PR.
+        run: npm ci --legacy-peer-deps
 
       - name: TypeScript typecheck
         run: npm run typecheck
