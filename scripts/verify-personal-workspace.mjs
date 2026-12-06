@@ -66,4 +66,4 @@ assert.ok(center.includes("if (nextOpen) void refetch();"), "the notification fe
 assert.ok(hook.includes("window.addEventListener(NOTIFICATIONS_UPDATED_EVENT"), "notification subscribers must refresh after reminder insertion");
 assert.ok(page.includes("window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT))"), "new reminders must refresh the global notification badge");
 
-console.log("Personal workspace and notification checks: 36 assertions passed.");
+console.log("Personal workspace and notification checks: 37 assertions passed.");
