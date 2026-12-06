@@ -145,6 +145,7 @@ export function PersonalWorkspacePage() {
 
   const counts = useMemo(() => ({
     tasks: items.filter((item) => item.item_type === "task" && item.status !== "archived").length,
+    openTasks: items.filter((item) => item.item_type === "task" && item.status === "open").length,
     notes: items.filter((item) => item.item_type === "note" && item.status !== "archived").length,
     open: items.filter((item) => item.status === "open").length,
     completed: items.filter((item) => item.status === "completed").length,
@@ -205,7 +206,7 @@ export function PersonalWorkspacePage() {
       item_type: form.itemType,
       title,
       body: form.body.trim() || null,
-      status: "open",
+      status: editingId ? items.find((item) => item.id === editingId)?.status ?? "open" : "open",
       priority: form.itemType === "task" ? form.priority : "normal",
       due_at: form.itemType === "task" ? toIso(form.dueAt) : null,
       reminder_at: form.itemType === "task" ? toIso(form.reminderAt) : null,
@@ -223,7 +224,7 @@ export function PersonalWorkspacePage() {
           item_type: draft.item_type,
           title: draft.title,
           body: draft.body,
-          status: existing?.status === "completed" ? "open" : draft.status,
+          status: draft.status,
           priority: draft.priority,
           due_at: draft.due_at,
           reminder_at: draft.reminder_at,
@@ -412,7 +413,7 @@ export function PersonalWorkspacePage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="border-border/70 bg-card/60 shadow-none">
           <CardContent className="flex items-center justify-between p-4">
-            <div><p className="text-xs text-muted-foreground">Open tasks</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.tasks - items.filter((item) => item.item_type === "task" && item.status === "completed").length}</p></div>
+            <div><p className="text-xs text-muted-foreground">Open tasks</p><p className="mt-1 text-2xl font-semibold tabular-nums">{counts.openTasks}</p></div>
             <ClipboardList className="size-5 text-cyan-300" />
           </CardContent>
         </Card>
