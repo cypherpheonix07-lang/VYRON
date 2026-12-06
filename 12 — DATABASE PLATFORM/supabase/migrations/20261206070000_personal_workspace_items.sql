@@ -103,6 +103,11 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
+-- Existing installations may have created this table before the personal
+-- workspace migration. Ensure inserts inherit the authenticated user in both
+-- the older schema and a fresh CLI-only installation.
+ALTER TABLE public.notifications ALTER COLUMN user_id SET DEFAULT auth.uid();
+
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created
