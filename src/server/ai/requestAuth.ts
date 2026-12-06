@@ -28,6 +28,7 @@ function jsonError(status: number, code: string, message: string): Response {
 
 export async function authenticateSupabaseRequest(
   request: Request,
+  options: { includeProfileRole?: boolean } = {},
 ): Promise<SupabaseAuthenticationResult> {
   const authorization = request.headers.get("authorization") || "";
   const match = /^Bearer\s+([^\s]+)$/i.exec(authorization);
@@ -97,9 +98,44 @@ export async function authenticateSupabaseRequest(
       payload.app_metadata && typeof payload.app_metadata === "object"
         ? payload.app_metadata as Record<string, unknown>
         : {};
-    const role = typeof appMetadata["role"] === "string"
+    let role = typeof appMetadata["role"] === "string"
       ? appMetadata["role"].toLowerCase().trim()
       : undefined;
+
+    // VYRON's canonical role is profiles.role. The migration that defines this
+    // table permits authenticated users to SELECT only their own row, and a DB
+    // trigger prevents users from changing their own role. Load it only for
+    // privileged policy changes to avoid adding a database round-trip to chat.
+    if (options.includeProfileRole) {
+      const profileResponse = await fetch(
+        `${supabaseUrl}/rest/v1/profiles?select=role&id=eq.${encodeURIComponent(payload.id)}`,
+        {
+          method: "GET",
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${match[1]}`,
+            Accept: "application/json",
+          },
+          signal: AbortSignal.timeout(8000),
+        },
+      );
+
+      if (!profileResponse.ok) {
+        return {
+          ok: false,
+          response: jsonError(
+            503,
+            "ROLE_VERIFICATION_UNAVAILABLE",
+            "Your VYRON role could not be verified. Retry shortly.",
+          ),
+        };
+      }
+
+      const profiles = await profileResponse.json() as Array<{ role?: unknown }>;
+      role = typeof profiles[0]?.role === "string"
+        ? profiles[0].role.toLowerCase().trim()
+        : undefined;
+    }
 
     return {
       ok: true,
