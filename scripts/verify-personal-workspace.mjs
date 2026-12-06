@@ -62,8 +62,8 @@ assert.ok(page.includes("personalItemsService.createReminderNotification(item.ti
 assert.ok(!page.includes('notificationPermission !== "granted" ||'), "reminder processing must not depend on browser notification permission");
 assert.ok(page.includes('notificationPermission === "granted"'), "browser pop-ups must remain optional");
 assert.ok(page.includes("!item.reminder_notified_at &&\n    new Date(item.reminder_at).getTime() <= Date.now()"), "the due badge must exclude reminders already delivered");
-assert.ok(center.includes("if (nextOpen) void refetch();"), "the notification feed must refresh when opened");
-assert.ok(hook.includes("window.addEventListener(NOTIFICATIONS_UPDATED_EVENT"), "notification subscribers must refresh after reminder insertion");
+assert.ok(notificationCenter.includes("if (nextOpen) void refetch();"), "the notification feed must refresh when opened");
+assert.ok(notificationHook.includes("window.addEventListener(NOTIFICATIONS_UPDATED_EVENT"), "notification subscribers must refresh after reminder insertion");
 assert.ok(page.includes("window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT))"), "new reminders must refresh the global notification badge");
 
 console.log("Personal workspace and notification checks: 37 assertions passed.");
