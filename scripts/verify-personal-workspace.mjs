@@ -36,6 +36,7 @@ for (const required of [
 }
 assert.ok(cliMigration.includes("personal_items_update_own"), "personal item updates must be owner-scoped");
 assert.ok(cliMigration.includes("Users can update own notifications"), "notification read-state updates must have an RLS policy");
+assert.ok(cliMigration.includes("CREATE TABLE IF NOT EXISTS public.notifications"), "the Supabase CLI migration must not assume notification table bootstrap from an external folder");
 
 assert.ok(service.includes('.from("personal_items")'), "personal item service must use the Supabase query builder");
 assert.ok(service.includes(".is(\"reminder_notified_at\", null)"), "reminder claims must be atomic and one-time");
@@ -55,4 +56,4 @@ assert.ok(!notificationHook.includes("setNotifications(DEFAULT_NOTIFICATIONS)"),
 assert.ok(notificationHook.includes("setError(errorMessage(fetchError))"), "live notification query failures must be visible");
 assert.ok(notificationCenter.includes("Notifications unavailable:"), "notification UI must display live query errors");
 
-console.log("Personal workspace and notification checks: 27 assertions passed.");
+console.log("Personal workspace and notification checks: 28 assertions passed.");
