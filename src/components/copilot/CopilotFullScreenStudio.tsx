@@ -561,7 +561,12 @@ export function CopilotFullScreenStudio() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-black tracking-tight text-foreground">
+                <h2
+                  aria-label={mode === "DEMO"
+                    ? "ATHER Demo Copilot Studio"
+                    : `ATHER Chatbot — ${COPILOT_PERSONA_LABELS[activeSpecialist || ""] || "VYRON"} — Cognitive Intelligence Studio`}
+                  className="text-base font-black tracking-tight text-foreground"
+                >
                   {mode === "DEMO"
                     ? "ATHER Demo Copilot Studio"
                     : `${COPILOT_PERSONA_LABELS[activeSpecialist || ""] || "VYRON"} — Cognitive Intelligence Studio`}
