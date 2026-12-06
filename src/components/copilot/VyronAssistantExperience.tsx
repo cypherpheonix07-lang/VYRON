@@ -396,10 +396,19 @@ export function VyronAssistantExperience() {
 
   useEffect(() => () => {
     try { recognitionRef.current?.abort(); } catch { /* optional cleanup */ }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
     if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
     landmarkerRef.current?.close?.();
     streamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
+
+  useEffect(() => () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, [mode]);
 
   useEffect(() => {
     const stopWhenHidden = () => {
