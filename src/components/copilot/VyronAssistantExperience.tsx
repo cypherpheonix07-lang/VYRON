@@ -458,6 +458,12 @@ export function VyronAssistantExperience() {
           </div>
         </div>
 
+        {!phoneUrl && copyState && (
+          <p role="status" className="mx-auto mt-3 max-w-[1600px] rounded-lg border border-amber-300/20 bg-amber-300/5 px-3 py-2 text-[11px] text-amber-100">
+            {copyState}
+          </p>
+        )}
+
         {phoneUrl && (
           <div className="mx-auto mt-3 flex max-w-[1600px] flex-wrap items-center gap-2 rounded-lg border border-cyan-300/20 bg-cyan-300/5 px-3 py-2 text-[11px]">
             <span className="text-slate-400">Open this assistant on your phone (sign in there):</span>
