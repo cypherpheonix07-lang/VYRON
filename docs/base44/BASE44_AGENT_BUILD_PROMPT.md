@@ -20,6 +20,19 @@ The connected source repository already has an active implementation branch and 
 6. The admin model-management client has been updated to attach session headers. Confirm every additional API caller sends a valid session before changing the server authorization contract.
 7. Focused static safety suites live in `scripts/verify-pwa-safety.mjs` and `scripts/verify-ai-gateway-auth.mjs`, and are included in `npm run test:offline`.
 
+## Newly implemented personal workspace milestone
+
+The current source branch also includes a private personal workspace:
+- Supabase migration `20261206070000_personal_workspace_items.sql` in the Supabase CLI migration path and architecture mirror.
+- `src/services/personalWorkspace/personalItemsService.ts` with owner-scoped list/create/update/delete and atomic reminder claims.
+- `src/components/workpulse/PersonalWorkspacePage.tsx`, mounted at `/app/workpulse/personal-tasks`, plus its app navigation entry.
+- Tasks support priority, due time, reminder time, completion/reopen, archive and delete. Notes support title/body and edit/archive/delete.
+- Personal item data is scoped by RLS using `auth.uid()`; Demo Mode only changes in-memory state and is not written to Supabase.
+- Browser reminder permission is opt-in and due reminders are checked only while the page is open and visible. Background push scheduling is **not implemented**.
+- The live notification header was also corrected: example notifications are Demo-Mode-only; live accounts now show actual records, an empty state, or an error. A matching owner-scoped UPDATE policy permits marking notifications read.
+
+Before migrating these services to Base44, validate the Supabase migration in a development project, test CRUD/RLS with two separate users, and preserve the same owner/tenant invariants in the Base44 adapter. Do not build a duplicate tasks/notes screen.
+
 ## Required server configuration for the authenticated gateway
 
 The deployment must configure server-side `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or the explicitly supported publishable/VITE equivalents in `src/server/ai/requestAuth.ts`). These values are used only to verify the user's access token with Supabase Auth and the authenticated caller's own profile row. **Never put a Supabase service-role key in the browser or use it as a substitute for the caller's token.** Provider credentials remain in the trusted server secret store. When the verifier is unconfigured the AI API intentionally fails closed with HTTP 503.
