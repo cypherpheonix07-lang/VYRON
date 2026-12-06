@@ -24,6 +24,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useDemoMode } from "@/contexts/DemoModeContext";
+import { NOTIFICATIONS_UPDATED_EVENT } from "@/hooks/useNotifications";
 import {
   personalItemsService,
   type PersonalItem,
@@ -344,6 +345,7 @@ export function PersonalWorkspacePage() {
             // RLS assigns the notification to auth.uid(); clients never choose
             // another user's notification owner.
             await personalItemsService.createReminderNotification(item.title);
+            window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
           }
 
           const timestamp = new Date().toISOString();
