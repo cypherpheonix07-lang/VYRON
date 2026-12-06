@@ -100,6 +100,14 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
+const COPILOT_PERSONA_LABELS: Record<string, string> = {
+  ARCHITECTURE_ANALYST: "J.A.R.V.I.S.",
+  SYSTEM_DIAGNOSTICS: "F.R.I.D.A.Y.",
+  SECURITY_ANALYST: "E.D.I.T.H.",
+  REQUIREMENTS_ANALYST: "K.A.R.E.N.",
+  REPORT_GENERATOR: "V.E.R.O.N.I.C.A.",
+};
+
 export function CopilotFullScreenStudio() {
   const {
     mode,
@@ -556,7 +564,7 @@ export function CopilotFullScreenStudio() {
                 <h2 className="text-base font-black tracking-tight text-foreground">
                   {mode === "DEMO"
                     ? "ATHER Demo Copilot Studio"
-                    : "ATHER Chatbot — Cognitive Intelligence Studio"}
+                    : `${COPILOT_PERSONA_LABELS[activeSpecialist || ""] || "VYRON"} — Cognitive Intelligence Studio`}
                 </h2>
                 <Badge
                   variant="outline"
