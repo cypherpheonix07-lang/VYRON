@@ -114,6 +114,20 @@ export function CopilotFullScreenStudio() {
   } = useCopilot();
 
   const [inputText, setInputText] = useState("");
+  // Bridge locally recognized speech into the existing composer. Voice never auto-sends.
+  useEffect(() => {
+    const handleVoiceTranscript = (event: Event) => {
+      const detail = (event as CustomEvent<{ transcript?: string }>).detail;
+      const transcript = detail?.transcript?.trim();
+      if (transcript) {
+        setInputText((current) => current.trim() ? `${current.trim()} ${transcript}` : transcript);
+      }
+    };
+    window.addEventListener("vyron:voice-transcript", handleVoiceTranscript);
+    return () => window.removeEventListener("vyron:voice-transcript", handleVoiceTranscript);
+  }, []);
+
+
   const [studioMode, setStudioModeState] = useState<StudioExperienceMode>("CHAT");
   const [activeInspectorTab, setActiveInspectorTab] = useState<
     | "plan"
@@ -659,7 +673,7 @@ export function CopilotFullScreenStudio() {
           </div>
 
           {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div id="vyron-copilot-chat-stream" className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -771,7 +785,7 @@ export function CopilotFullScreenStudio() {
             ))}
 
             {pendingApproval && (
-              <div className="p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-2">
+              <div id="vyron-pending-approval" className="p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
                   <AlertTriangle className="size-4" />
                   <span>Approval Required: {pendingApproval.label}</span>
