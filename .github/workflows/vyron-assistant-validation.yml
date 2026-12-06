@@ -7,6 +7,7 @@ on:
       - "src/components/copilot/**"
       - "src/routes/app.chat.tsx"
       - "src/routes/__root.tsx"
+      - "src/routes/app.admin.models.tsx"
       - "src/components/pwa/**"
       - "src/server.ts"
       - "src/server/ai/**"
