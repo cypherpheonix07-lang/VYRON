@@ -306,9 +306,9 @@ export function PersonalWorkspacePage() {
       const permission = await window.Notification.requestPermission();
       setNotificationPermission(permission);
       if (permission === "granted") {
-        toast.success("Browser reminders enabled while VYRON is open.");
+        toast.success("Optional browser pop-ups are enabled while this page is open.");
       } else {
-        toast.info("Browser notifications were not enabled. Your reminders remain visible in VYRON.");
+        toast.info("Browser pop-ups are off. In-app reminders still work while this page is open.");
       }
     } catch {
       toast.error("Could not request browser notification permission.");
@@ -316,12 +316,9 @@ export function PersonalWorkspacePage() {
   };
 
   const checkDueReminders = useCallback(async () => {
-    if (
-      notificationPermission !== "granted" ||
-      typeof window === "undefined" ||
-      !("Notification" in window) ||
-      document.visibilityState !== "visible"
-    ) return;
+    // The in-app feed is the durable reminder channel. Browser notifications
+    // are optional and must never decide whether a reminder is processed.
+    if (typeof window === "undefined" || document.visibilityState !== "visible") return;
 
     const now = Date.now();
     const dueItems = items.filter((item) =>
@@ -336,26 +333,50 @@ export function PersonalWorkspacePage() {
     setCheckingReminders(true);
     try {
       for (const item of dueItems) {
+        let claimed = false;
         try {
-          const claimed = isDemoMode
+          claimed = isDemoMode
             ? true
             : await personalItemsService.claimReminder(item.id);
           if (!claimed) continue;
-          try {
-            new window.Notification("VYRON reminder", {
-              body: item.title,
-              tag: `vyron-personal-item-${item.id}`,
-            });
-            const timestamp = new Date().toISOString();
-            setItems((previous) => previous.map((current) => current.id === item.id
-              ? { ...current, reminder_notified_at: timestamp }
-              : current));
-          } catch (notificationError) {
-            if (!isDemoMode) await personalItemsService.releaseReminderClaim(item.id);
-            throw notificationError;
+
+          if (!isDemoMode) {
+            // RLS assigns the notification to auth.uid(); clients never choose
+            // another user's notification owner.
+            await personalItemsService.createReminderNotification(item.title);
+          }
+
+          const timestamp = new Date().toISOString();
+          setItems((previous) => previous.map((current) => current.id === item.id
+            ? { ...current, reminder_notified_at: timestamp }
+            : current));
+          toast.info(`Reminder: ${item.title}`);
+
+          if (
+            notificationPermission === "granted" &&
+            "Notification" in window &&
+            window.isSecureContext
+          ) {
+            try {
+              new window.Notification("VYRON reminder", {
+                body: item.title,
+                tag: `vyron-personal-item-${item.id}`,
+              });
+            } catch {
+              // The durable in-app notification already exists; a blocked
+              // browser pop-up must not cause the reminder to be duplicated.
+            }
           }
         } catch {
-          // A failed notification stays unclaimed and may be retried while the page is open.
+          // If persistence fails, release the atomic claim so the next visible
+          // check can retry. Browser pop-up failures never reach this branch.
+          if (claimed && !isDemoMode) {
+            try {
+              await personalItemsService.releaseReminderClaim(item.id);
+            } catch {
+              // Leave the claim in place rather than risking duplicate alerts.
+            }
+          }
         }
       }
     } finally {
@@ -364,16 +385,16 @@ export function PersonalWorkspacePage() {
   }, [checkingReminders, isDemoMode, items, notificationPermission]);
 
   useEffect(() => {
-    if (notificationPermission !== "granted") return;
     void checkDueReminders();
     const timer = window.setInterval(() => void checkDueReminders(), 30_000);
     return () => window.clearInterval(timer);
-  }, [checkDueReminders, notificationPermission]);
+  }, [checkDueReminders]);
 
   const dueCount = items.filter((item) =>
     item.item_type === "task" &&
     item.status === "open" &&
     item.reminder_at &&
+    !item.reminder_notified_at &&
     new Date(item.reminder_at).getTime() <= Date.now()
   ).length;
 
@@ -505,7 +526,7 @@ export function PersonalWorkspacePage() {
               )}
               {form.itemType === "task" && (
                 <p className="text-[11px] text-muted-foreground">
-                  Browser reminders are checked while VYRON is open and notifications are allowed. Background delivery is not enabled yet.
+                  Due reminders are saved to VYRON's in-app notification center while this page is open. Optional browser pop-ups require permission; background delivery is not enabled yet.
                 </p>
               )}
               <div className="flex flex-wrap justify-end gap-2">
@@ -586,7 +607,7 @@ export function PersonalWorkspacePage() {
       </section>
 
       <div className="rounded-xl border border-border/50 bg-muted/20 px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
-        <strong className="text-foreground">Privacy & delivery:</strong> Live items are scoped to the signed-in Supabase user by row-level security. Demo items stay in component memory only. Web notifications are opt-in and are only checked while this page is open and visible; scheduled background push is a separate future backend milestone.
+        <strong className="text-foreground">Privacy & delivery:</strong> Live items and reminder notifications are scoped to the signed-in Supabase user by row-level security. Demo items stay in component memory only. In-app reminders are checked while this page is open and visible; optional browser pop-ups require permission. Scheduled background push is a separate future backend milestone.
       </div>
     </div>
   );
