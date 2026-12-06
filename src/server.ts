@@ -107,7 +107,9 @@ async function handleAiServerRoutes(request: Request): Promise<Response | null> 
   // All AI gateway routes are same-origin and require a verifiable Supabase
   // session. Cross-origin wildcard access is deliberately disabled.
   const authResult = path.startsWith("/api/ai/")
-    ? await authenticateSupabaseRequest(request)
+    ? await authenticateSupabaseRequest(request, {
+        includeProfileRole: path === "/api/ai/override-policy" && request.method === "POST",
+      })
     : undefined;
   if (authResult && !authResult.ok) return authResult.response;
   const authenticatedUser = authResult?.ok ? authResult.user : undefined;
