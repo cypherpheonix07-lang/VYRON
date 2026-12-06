@@ -1,5 +1,47 @@
 # Base44 Build Brief — VYRON Cognitive Assistant and Platform Migration
 
+# Current implementation checkpoint — 2026-12-06
+
+The connected source repository already has an active implementation branch and draft PR. Start by inspecting this exact repository/branch state. **Do not recreate completed work, do not build a second assistant, and do not commit to main.**
+
+- Repository: `cypherpheonix07-lang/VYRON`
+- Working branch: `feature/vyron-base44-assistant-shell`
+- Draft review: https://github.com/cypherpheonix07-lang/VYRON/pull/1
+- Current branch checkpoint when this note was written: `4e0c2e1355a315b5ea3fb2ed7e7c5d388073b140`
+- Base44 workspace: not yet linked; there is no Base44 app ID, preview URL or deployment URL at this checkpoint.
+
+## Already present on the working branch
+
+1. `src/components/copilot/VyronAssistantExperience.tsx` and `src/routes/app.chat.tsx` provide the VYRON assistant wrapper around the existing Copilot Studio and dispatcher.
+2. Five specialist profiles already map to existing Copilot specialist types. Do not replace them with a new workflow-mode store or give persona selection authorization privileges.
+3. The cinematic reactor intro, skip/replay behavior, voice controls, optional speech output, camera opt-in and MediaPipe gesture processing are already implemented. Reuse them and test them on actual mobile browsers.
+4. `public/manifest.webmanifest`, `public/pwa-icon.svg`, `public/offline.html`, `public/sw.js`, `src/components/pwa/PwaBootstrap.tsx` and the root route integration provide the first PWA layer. The service worker caches same-origin static resources only, excludes private routes and API/auth traffic, and uses network-first navigation with a non-private offline fallback. Do not change the cache policy to replay private signed-in workspace pages.
+5. The AI gateway has a new Supabase bearer-session verifier at `src/server/ai/requestAuth.ts`. The server `/api/ai/*` routes are authenticated; usage attribution uses the verified user ID; policy override checks the user's own RLS-protected `profiles.role` value. Client gateway adapters use `src/services/ai/gatewayAuth.ts` to attach the canonical access token.
+6. The admin model-management client has been updated to attach session headers. Confirm every additional API caller sends a valid session before changing the server authorization contract.
+7. Focused static safety suites live in `scripts/verify-pwa-safety.mjs` and `scripts/verify-ai-gateway-auth.mjs`, and are included in `npm run test:offline`.
+
+## Required server configuration for the authenticated gateway
+
+The deployment must configure server-side `SUPABASE_URL` and `SUPABASE_ANON_KEY` (or the explicitly supported publishable/VITE equivalents in `src/server/ai/requestAuth.ts`). These values are used only to verify the user's access token with Supabase Auth and the authenticated caller's own profile row. **Never put a Supabase service-role key in the browser or use it as a substitute for the caller's token.** Provider credentials remain in the trusted server secret store. When the verifier is unconfigured the AI API intentionally fails closed with HTTP 503.
+
+## Verified build evidence and open gates
+
+- The previous code checkpoint `fd766ec0d342a29bf40365c1f4f47376fc483628` passed the GitHub Actions workflow run `47645700216`: TypeScript typecheck, ESLint, production build and offline suites all succeeded.
+- A documentation-only follow-up was added after that code checkpoint. Re-run the current branch CI before treating the branch as fully green.
+- No live Base44 preview, physical Android/iOS camera/voice session, or live Supabase authenticated request has been executed by this checkpoint.
+- No public HTTPS deployment URL has been created. The phone-share action uses the current deployed origin only after a real deployment exists.
+
+## Your immediate Base44 task
+
+1. Connect this existing GitHub repository using Base Code's existing-repository workflow and work on an isolated branch/preview. Do not create a new empty VYRON application and do not overwrite the current branch.
+2. Inspect whether the current React/TanStack Start/Vite/Nitro app runs in the Base Code preview without changing its framework or route model. Report all runtime incompatibilities before editing.
+3. Keep Supabase as the source of truth during the initial preview. Do not import or rewrite production data/auth/RLS in the first pass.
+4. Verify the assistant route, five specialist profiles, authenticated AI gateway, PWA asset routes and service-worker cache policy in preview.
+5. Only after the frontend preview is stable, prepare a Base44 backend adapter and a test-only entity/function slice. Preserve the typed request contracts and prove identity, role, project and tenant boundaries before migrating additional services.
+6. Record exact preview URL, CI link, browser test results, known limitations and a rollback plan. Do not publish, merge, run production migrations or cut over traffic without explicit owner approval.
+
+---
+
 Use this as the project-level instruction in the VYRON Base44 workspace after connecting the existing repository. This is an implementation brief, not permission to expose credentials, overwrite the production Supabase project, or deploy without approval.
 
 ## Role
