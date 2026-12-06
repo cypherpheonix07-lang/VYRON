@@ -7,7 +7,7 @@ The connected source repository already has an active implementation branch and 
 - Repository: `cypherpheonix07-lang/VYRON`
 - Working branch: `feature/vyron-base44-assistant-shell`
 - Draft review: https://github.com/cypherpheonix07-lang/VYRON/pull/1
-- Current branch checkpoint when this note was written: `4e0c2e1355a315b5ea3fb2ed7e7c5d388073b140`
+- Source implementation checkpoint validated by GitHub Actions: `0d8e1136ea76376a04e31a3d16c6109bcb8fcb5e` (run `47673044071`). Inspect the live PR head before making further changes because this handoff document itself may receive a later documentation-only commit.
 - Base44 workspace: not yet linked; there is no Base44 app ID, preview URL or deployment URL at this checkpoint.
 
 ## Already present on the working branch
@@ -28,8 +28,11 @@ The current source branch also includes a private personal workspace:
 - `src/components/workpulse/PersonalWorkspacePage.tsx`, mounted at `/app/workpulse/personal-tasks`, plus its app navigation entry.
 - Tasks support priority, due time, reminder time, completion/reopen, archive and delete. Notes support title/body and edit/archive/delete.
 - Personal item data is scoped by RLS using `auth.uid()`; Demo Mode only changes in-memory state and is not written to Supabase.
-- Browser reminder permission is opt-in and due reminders are checked only while the page is open and visible. Background push scheduling is **not implemented**.
-- The live notification header was also corrected: example notifications are Demo-Mode-only; live accounts now show actual records, an empty state, or an error. A matching owner-scoped UPDATE policy permits marking notifications read.
+- Due reminders are processed while the Personal Workspace page is open and visible, independent of browser notification permission. In live mode, each due reminder is persisted to `public.notifications`; the page dispatches `vyron:notifications-updated` so the global notification badge/feed refreshes, and the notification dropdown refetches when opened.
+- Browser pop-ups remain optional and permission-gated. Scheduled/background push delivery is **not implemented**; do not imply reminders run while the app is closed or hidden.
+- Both copies of the migration explicitly set `notifications.user_id DEFAULT auth.uid()`, including when the older `notifications` table already exists without that default. RLS still scopes inserted/read notifications to the authenticated user.
+- The live notification header uses real rows, an empty state or an error; example notifications are Demo-Mode-only. Owner-scoped UPDATE policy permits users to mark their own notifications read.
+- Regression coverage is included in `scripts/verify-personal-workspace.mjs` (37 assertions) and `npm run test:offline`.
 
 Before migrating these services to Base44, validate the Supabase migration in a development project, test CRUD/RLS with two separate users, and preserve the same owner/tenant invariants in the Base44 adapter. Do not build a duplicate tasks/notes screen.
 
@@ -39,10 +42,11 @@ The deployment must configure server-side `SUPABASE_URL` and `SUPABASE_ANON_KEY`
 
 ## Verified build evidence and open gates
 
-- The previous code checkpoint `fd766ec0d342a29bf40365c1f4f47376fc483628` passed the GitHub Actions workflow run `47645700216`: TypeScript typecheck, ESLint, production build and offline suites all succeeded.
-- A documentation-only follow-up was added after that code checkpoint. Re-run the current branch CI before treating the branch as fully green.
+- Source implementation commit `0d8e1136ea76376a04e31a3d16c6109bcb8fcb5e` passed GitHub Actions run `47673044071`: dependency install, TypeScript typecheck, ESLint, production build and the full `npm run test:offline` suite all succeeded.
+- The static Personal Workspace regression suite verifies notification persistence, authenticated ownership defaults, permission-independent in-app reminders, optional browser pop-ups, refresh events and honest background-delivery wording.
+- **Deployment is not green:** the Netlify Deploy Preview for this same commit is reported as failed. Its log is at `https://app.netlify.com/projects/vyron369/deploys/6b158cb24ce2698b4e4bf981`; it requires access to the Netlify project to inspect the actual failure. Do not infer the cause or treat successful GitHub CI as a successful deployment.
 - No live Base44 preview, physical Android/iOS camera/voice session, or live Supabase authenticated request has been executed by this checkpoint.
-- No public HTTPS deployment URL has been created. The phone-share action uses the current deployed origin only after a real deployment exists.
+- No verified public HTTPS deployment URL has been produced by this work. The phone-share action uses the deployed origin only after a real deployment exists.
 
 ## Your immediate Base44 task
 
