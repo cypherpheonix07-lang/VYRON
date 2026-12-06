@@ -105,9 +105,9 @@ export async function authenticateSupabaseRequest(
       ok: true,
       user: {
         id: payload.id,
-        email: typeof payload.email === "string" ? payload.email : undefined,
+        ...(typeof payload.email === "string" ? { email: payload.email } : {}),
         // This field comes from Supabase app_metadata, never user-editable metadata.
-        role,
+        ...(role ? { role } : {}),
       },
     };
   } catch {
