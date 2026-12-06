@@ -17,7 +17,7 @@ assert.match(auth, /app_metadata/, "client-editable user metadata must not be tr
 assert.match(auth, /rest\/v1\/profiles\?select=role&id=eq\./, "privileged policy changes must resolve the role from the protected profile row");
 assert.doesNotMatch(auth, /payload\.user_metadata/, "client-editable user metadata must not supply trusted roles");
 
-assert.match(server, /authenticateSupabaseRequest\(request\)/, "all AI route handling must call the session verifier");
+assert.match(server, /authenticateSupabaseRequest\(request,\s*\{/, "all AI route handling must call the session verifier");
 assert.match(server, /path\.startsWith\("\/api\/ai\/"\)/, "the gateway prefix must be guarded centrally");
 assert.match(server, /includeProfileRole: path === "\/api\/ai\/override-policy"/, "policy overrides must request a database-backed role check");
 assert.match(server, /ADMIN_REQUIRED/, "policy overrides must reject non-admin users");
