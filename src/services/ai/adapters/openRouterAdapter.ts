@@ -7,6 +7,7 @@
 import type { AIAdapter, AICompletionRequest, AICompletionResponse, AIToolCall } from "../types.ts";
 import { generateVerificationHash } from "../cryptoUtils.ts";
 import { MockAIAdapter } from "./mockAdapter.ts";
+import { getGatewayAuthHeaders } from "../gatewayAuth";
 import type { AIModelType } from "../../../state/copilot/copilotStore.ts";
 
 export class OpenRouterAdapter implements AIAdapter {
@@ -23,9 +24,7 @@ export class OpenRouterAdapter implements AIAdapter {
     try {
       const res = await fetch("/api/ai/gateway", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: await getGatewayAuthHeaders(),
         body: JSON.stringify({
           task: request.taskType || "copilot",
           providerOverride: "openrouter",
